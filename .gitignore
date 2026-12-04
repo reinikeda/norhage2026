@@ -63,6 +63,8 @@
 !/public/wp-content/plugins/nh-wishlist/**
 !/public/wp-content/plugins/nh-cookie-consent/
 !/public/wp-content/plugins/nh-cookie-consent/**
+!/public/wp-content/plugins/nh-merchant-feed/
+!/public/wp-content/plugins/nh-merchant-feed/**
 
 # Uploads
 /public/wp-content/uploads/
