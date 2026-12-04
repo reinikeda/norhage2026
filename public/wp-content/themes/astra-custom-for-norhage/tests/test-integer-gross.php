@@ -104,9 +104,10 @@ nh_ig_assert( 'shipping net plus VAT equals the gross', abs( ( $shipping['cost']
 $untaxed = nh_ig_round_cost_with_taxes( 49.40, array(), array() );
 nh_ig_assert( 'shipping without VAT rounds to 49', abs( $untaxed['cost'] - 49 ) < 0.001 );
 
+$GLOBALS['nh_ig_test_currency'] = 'NOK';
 if ( ! function_exists( 'get_woocommerce_currency' ) ) {
 	function get_woocommerce_currency() {
-		return 'NOK';
+		return isset( $GLOBALS['nh_ig_test_currency'] ) ? $GLOBALS['nh_ig_test_currency'] : 'NOK';
 	}
 }
 
@@ -410,6 +411,8 @@ if ( ! function_exists( 'wc_format_decimal' ) ) {
 }
 
 nh_ig_assert( 'save rounding is on for whole currencies before VAT', nh_ig_should_round_prices_on_save() );
+nh_ig_assert( 'NOK save mode is whole', 'whole' === nh_ig_save_rounding_mode( 'NOK' ) );
+nh_ig_assert( 'EUR save mode is euro9', 'euro9' === nh_ig_save_rounding_mode( 'EUR' ) );
 
 $saved = nh_ig_round_net_price_for_save( 99.00, nh_ig_rate( 25 ), 2 );
 nh_ig_assert( '99.00 is stored as 99.20 so 124 is paid', abs( (float) $saved - 99.20 ) < 0.001 );
@@ -418,6 +421,32 @@ nh_ig_assert( 'an exact whole gross keeps its net', abs( (float) $saved_exact - 
 $saved_sale = nh_ig_round_net_price_for_save( 2170.24, nh_ig_rate( 25 ), 2 );
 nh_ig_assert( 'sale 2170.24 is stored for a 2713 gross', abs( (float) $saved_sale - $sale_net['net'] ) < 0.001 );
 nh_ig_assert( 'empty prices stay empty on save', '' === nh_ig_round_net_price_for_save( '', nh_ig_rate( 25 ), 2 ) );
+
+nh_ig_assert( '19.40 with VAT becomes 19.49', abs( nh_ig_ceil_gross_to_x9( 19.40 ) - 19.49 ) < 0.001 );
+nh_ig_assert( '19.49 with VAT stays 19.49', abs( nh_ig_ceil_gross_to_x9( 19.49 ) - 19.49 ) < 0.001 );
+nh_ig_assert( '20.00 with VAT becomes 20.09', abs( nh_ig_ceil_gross_to_x9( 20.00 ) - 20.09 ) < 0.001 );
+nh_ig_assert( '12.91 with VAT becomes 12.99', abs( nh_ig_ceil_gross_to_x9( 12.91 ) - 12.99 ) < 0.001 );
+
+$euro = nh_ig_adjust_net_euro9( 15.52, nh_ig_rate( 21 ), 2 );
+nh_ig_assert( 'EUR 15.52 before 21% VAT pays a *.x9 gross', abs( ( $euro['gross'] * 100 ) % 10 - 9 ) < 0.001 );
+nh_ig_assert( 'EUR charm gross is at least the raw VAT gross', $euro['gross'] + 0.001 >= nh_ig_gross_from_net( 15.52, nh_ig_rate( 21 ), 2 ) );
+nh_ig_assert( 'EUR charm net plus VAT equals the *.x9 gross', abs( ( $euro['net'] + $euro['tax'] ) - $euro['gross'] ) < 0.001 );
+
+$GLOBALS['nh_ig_test_currency'] = 'EUR';
+nh_ig_assert( 'save rounding is on for EUR before VAT', nh_ig_should_round_prices_on_save() );
+$eur_saved = nh_ig_round_net_price_for_save( 15.52, nh_ig_rate( 21 ), 2 );
+$eur_check = nh_ig_adjust_net_euro9( 15.52, nh_ig_rate( 21 ), 2 );
+nh_ig_assert( 'EUR save stores the charm net', abs( (float) $eur_saved - $eur_check['net'] ) < 0.001 );
+$GLOBALS['nh_ig_test_currency'] = 'NOK';
+
+// Custom-cut dimension calculator must keep normal EUR cents (no *.x9 charm).
+$customize = file_get_contents( dirname( __DIR__ ) . '/inc/product-customize.php' );
+nh_ig_assert(
+	'custom-cut only enables whole-gross rounding for NOK/SEK/DKK',
+	false !== strpos( $customize, "'round_gross'     => nh_ig_currency_is_whole( get_woocommerce_currency() )" )
+	|| false !== strpos( $customize, "'round_gross' => nh_ig_currency_is_whole( get_woocommerce_currency() )" )
+	|| ( false !== strpos( $customize, 'nh_cc_round_gross' ) && false !== strpos( $customize, 'nh_ig_currency_is_whole' ) )
+);
 
 class NH_IG_Test_Product {
 	public $regular = '';

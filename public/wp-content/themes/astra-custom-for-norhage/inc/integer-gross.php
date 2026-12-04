@@ -9,10 +9,13 @@
  * VAT that add up to that whole amount.
  *
  * On product save (Woo admin, REST/object save, and BEAR Bulk Editor), the
- * entered ex-VAT regular and sale prices are adjusted with the shop base VAT
- * so the price with VAT is a whole unit, then that net is written back to
- * Woo's regular/sale/active price fields. EUR is left on the normal
- * 2-decimal tax math.
+ * entered ex-VAT regular and sale prices are adjusted with the shop base VAT,
+ * then that net is written back to Woo's regular/sale/active price fields:
+ * - NOK/SEK/DKK: gross becomes a whole unit
+ * - EUR: gross is raised to the next *.x9 (charm pricing), e.g. 19.40 → 19.49
+ *
+ * Custom-cut dimension calculator totals are not charm-rounded in EUR; only
+ * the stored catalog/unit prices use this save-time rule.
  *
  * The amount shown with VAT is rounded again at display time. A stored sale
  * such as 20% off a whole krone is 2 712,80 with VAT; the shop must show
@@ -2081,20 +2084,109 @@ function nh_ig_filter_pdf_item( $data, $order, $document_type ) {
 }
 
 /**
- * Whether catalog prices should be snapped to a whole-unit gross on save.
+ * Save-time catalog rounding mode for the shop currency.
  *
- * Only NOK/SEK/DKK, and only when Woo stores prices excluding tax.
+ * @param string $currency ISO code; empty uses the shop currency.
+ * @return string '' | 'whole' | 'euro9'
+ */
+function nh_ig_save_rounding_mode( $currency = '' ) {
+	if ( '' === $currency && function_exists( 'get_woocommerce_currency' ) ) {
+		$currency = get_woocommerce_currency();
+	}
+	$currency = strtoupper( (string) $currency );
+	if ( nh_ig_currency_is_whole( $currency ) ) {
+		return 'whole';
+	}
+	if ( 'EUR' === $currency ) {
+		return 'euro9';
+	}
+	return '';
+}
+
+/**
+ * Whether catalog prices should be snapped on save.
+ *
+ * NOK/SEK/DKK (whole gross) and EUR (*.x9 gross), only when prices are
+ * entered excluding tax.
  *
  * @return bool
  */
 function nh_ig_should_round_prices_on_save() {
-	if ( ! function_exists( 'get_woocommerce_currency' ) || ! nh_ig_currency_is_whole( get_woocommerce_currency() ) ) {
+	if ( ! function_exists( 'get_woocommerce_currency' ) ) {
 		return false;
 	}
 	if ( function_exists( 'wc_prices_include_tax' ) && wc_prices_include_tax() ) {
 		return false;
 	}
-	return true;
+	return '' !== nh_ig_save_rounding_mode();
+}
+
+/**
+ * Raise a VAT-inclusive EUR amount to the next *.x9 (or keep it if already).
+ *
+ * Examples: 19.40 → 19.49, 19.49 stays, 20.00 → 20.09.
+ *
+ * @param float $gross
+ * @return float
+ */
+function nh_ig_ceil_gross_to_x9( $gross ) {
+	$gross = (float) $gross;
+	if ( $gross <= 0 ) {
+		return max( 0.0, $gross );
+	}
+
+	$cents = (int) round( $gross * 100, 0, PHP_ROUND_HALF_UP );
+	$last  = $cents % 10;
+	if ( 9 === $last ) {
+		return $cents / 100;
+	}
+	$cents += 9 - $last;
+
+	return $cents / 100;
+}
+
+/**
+ * Adjust one ex-VAT amount so its VAT-inclusive EUR price ends with *.x9.
+ *
+ * @param float                    $net
+ * @param array<int|string, mixed> $rates
+ * @param int                      $price_decimals
+ * @return array{net: float, tax: float, taxes: array<int|string, float>, gross: float}
+ */
+function nh_ig_adjust_net_euro9( $net, $rates, $price_decimals = 2 ) {
+	$net = (float) $net;
+	if ( $net <= 0 ) {
+		return array(
+			'net'   => $net,
+			'tax'   => 0.0,
+			'taxes' => array(),
+			'gross' => max( 0.0, $net ),
+		);
+	}
+
+	$decimals = (int) $price_decimals;
+	$current  = nh_ig_gross_from_net( $net, $rates, $decimals, true );
+	$target   = nh_ig_ceil_gross_to_x9( $current );
+	if ( abs( $current - $target ) < 0.001 ) {
+		$rates_n = nh_ig_normalize_rates( $rates );
+		$taxes   = array();
+		$tax_sum = 0.0;
+		$stored  = nh_ig_round_half_up( $net, $decimals );
+		foreach ( nh_ig_exclusive_taxes( $stored, $rates_n ) as $key => $amount ) {
+			$rounded       = nh_ig_round_half_up( $amount, $decimals );
+			$taxes[ $key ] = $rounded;
+			$tax_sum      += $rounded;
+		}
+		$tax_sum = nh_ig_round_half_up( $tax_sum, $decimals );
+		return array(
+			'net'   => $stored,
+			'tax'   => $tax_sum,
+			'taxes' => $taxes,
+			'gross' => nh_ig_round_half_up( $stored + $tax_sum, $decimals ),
+		);
+	}
+
+	return nh_ig_split_for_gross( $target, $rates, $net, $decimals );
 }
 
 /**
@@ -2138,14 +2230,15 @@ function nh_ig_rates_for_save( $product = null ) {
 }
 
 /**
- * Adjust one entered ex-VAT amount so its VAT-inclusive price is a whole unit.
+ * Adjust one entered ex-VAT amount for the shop's save-time rounding mode.
  *
- * @param mixed                                    $net
- * @param array<int|string, mixed>                 $rates
- * @param int|null                                 $decimals
+ * @param mixed                    $net
+ * @param array<int|string, mixed> $rates
+ * @param int|null                 $decimals
+ * @param string                   $mode    '' to detect from shop currency.
  * @return mixed
  */
-function nh_ig_round_net_price_for_save( $net, $rates = array(), $decimals = null ) {
+function nh_ig_round_net_price_for_save( $net, $rates = array(), $decimals = null, $mode = '' ) {
 	if ( '' === $net || null === $net ) {
 		return $net;
 	}
@@ -2161,8 +2254,19 @@ function nh_ig_round_net_price_for_save( $net, $rates = array(), $decimals = nul
 	if ( null === $decimals ) {
 		$decimals = function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2;
 	}
+	if ( '' === $mode ) {
+		$mode = nh_ig_save_rounding_mode();
+	}
+	if ( '' === $mode ) {
+		return $net;
+	}
 
-	$split = nh_ig_adjust_net( $amount, $rates, (int) $decimals );
+	if ( 'euro9' === $mode ) {
+		$split = nh_ig_adjust_net_euro9( $amount, $rates, (int) $decimals );
+	} else {
+		$split = nh_ig_adjust_net( $amount, $rates, (int) $decimals );
+	}
+
 	if ( function_exists( 'wc_format_decimal' ) ) {
 		return wc_format_decimal( $split['net'], (int) $decimals );
 	}
