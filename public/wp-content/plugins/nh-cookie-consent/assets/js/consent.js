@@ -76,12 +76,11 @@
       secure;
   }
 
-  function pushConsentDataLayer(cats, signals, source) {
-    window.dataLayer.push({
-      event: 'nh_consent_update',
+  function consentDataLayerFields(cats, signals, source) {
+    return {
       nh_consent: cats,
       nh_consent_source: source || 'banner',
-      // Flat fields for GTM Data Layer Variables / Simo Ahava Consent Mode tag.
+      // Prefixed fields for GTM Data Layer Variables.
       nh_cm_ad_storage: signals.ad_storage,
       nh_cm_ad_user_data: signals.ad_user_data,
       nh_cm_ad_personalization: signals.ad_personalization,
@@ -89,7 +88,22 @@
       nh_cm_functionality_storage: signals.functionality_storage,
       nh_cm_personalization_storage: signals.personalization_storage,
       nh_cm_security_storage: signals.security_storage,
-    });
+      // Unprefixed aliases (Simo Ahava / common Consent Mode templates).
+      ad_storage: signals.ad_storage,
+      ad_user_data: signals.ad_user_data,
+      ad_personalization: signals.ad_personalization,
+      analytics_storage: signals.analytics_storage,
+      functionality_storage: signals.functionality_storage,
+      personalization_storage: signals.personalization_storage,
+      security_storage: signals.security_storage,
+    };
+  }
+
+  function pushConsentDataLayer(cats, signals, source) {
+    // Two-step push: set DLV values first, then fire the event.
+    // Same-push event+values often leaves GTM variables empty → Consent Update tag writes "denied".
+    window.dataLayer.push(consentDataLayerFields(cats, signals, source));
+    window.dataLayer.push({ event: 'nh_consent_update' });
   }
 
   function applyConsent(cats, source) {

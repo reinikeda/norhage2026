@@ -87,21 +87,28 @@ final class NH_CC_Front {
 		}
 		if ( is_array( $update_payload ) ) {
 			$cats = $stored['categories'];
+			$dlv  = array(
+				'nh_consent'                    => $cats,
+				'nh_consent_source'             => 'stored_choice',
+				'nh_cm_ad_storage'              => $update_payload['ad_storage'],
+				'nh_cm_ad_user_data'            => $update_payload['ad_user_data'],
+				'nh_cm_ad_personalization'      => $update_payload['ad_personalization'],
+				'nh_cm_analytics_storage'       => $update_payload['analytics_storage'],
+				'nh_cm_functionality_storage'   => $update_payload['functionality_storage'],
+				'nh_cm_personalization_storage' => $update_payload['personalization_storage'],
+				'nh_cm_security_storage'        => $update_payload['security_storage'],
+				'ad_storage'                    => $update_payload['ad_storage'],
+				'ad_user_data'                  => $update_payload['ad_user_data'],
+				'ad_personalization'            => $update_payload['ad_personalization'],
+				'analytics_storage'             => $update_payload['analytics_storage'],
+				'functionality_storage'         => $update_payload['functionality_storage'],
+				'personalization_storage'       => $update_payload['personalization_storage'],
+				'security_storage'              => $update_payload['security_storage'],
+			);
 			echo 'gtag("consent","update",' . wp_json_encode( $update_payload ) . ");\n";
-			echo 'window.dataLayer.push(' . wp_json_encode(
-				array(
-					'event'                           => 'nh_consent_update',
-					'nh_consent'                      => $cats,
-					'nh_consent_source'               => 'stored_choice',
-					'nh_cm_ad_storage'                => $update_payload['ad_storage'],
-					'nh_cm_ad_user_data'              => $update_payload['ad_user_data'],
-					'nh_cm_ad_personalization'        => $update_payload['ad_personalization'],
-					'nh_cm_analytics_storage'         => $update_payload['analytics_storage'],
-					'nh_cm_functionality_storage'     => $update_payload['functionality_storage'],
-					'nh_cm_personalization_storage'   => $update_payload['personalization_storage'],
-					'nh_cm_security_storage'          => $update_payload['security_storage'],
-				)
-			) . ");\n";
+			// Two-step dataLayer push so GTM Data Layer Variables resolve before the event.
+			echo 'window.dataLayer.push(' . wp_json_encode( $dlv ) . ");\n";
+			echo 'window.dataLayer.push(' . wp_json_encode( array( 'event' => 'nh_consent_update' ) ) . ");\n";
 		}
 		echo "</script>\n";
 	}

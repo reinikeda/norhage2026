@@ -193,7 +193,8 @@ final class NH_CC_Admin {
 			<ol>
 				<li><?php echo esc_html__( 'GTM4WP → Consent mode: turn OFF “Google Consent Mode”. This plugin already sends default + update; leaving both on can conflict.', 'nh-cookie-consent' ); ?></li>
 				<li><?php echo esc_html__( 'In GTM, Admin → Container Settings → Enable consent overview. Require analytics_storage on GA4; require ad_storage / ad_user_data / ad_personalization on Ads tags.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Replace the Complianz trigger on “Consent - Update” with Custom Event nh_consent_update. Do not hardcode all signals to granted — map each field to Data Layer Variables nh_cm_ad_storage, nh_cm_analytics_storage, etc.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Replace the Complianz trigger on “Consent - Update” with Custom Event nh_consent_update. Map each field to nh_cm_ad_storage / nh_cm_analytics_storage / … (or unprefixed ad_storage). In GTM Preview, open nh_consent_update and confirm those variables are “granted”/“denied” — empty variables make the tag overwrite consent to denied.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Quick check: pause “Consent - Update”. If Accept then stays granted, the tag/variables were the problem (Google already gets update from this plugin via gtag). Keep the tag only if you need Microsoft Consent Mode, with working variables.', 'nh-cookie-consent' ); ?></li>
 				<li><?php echo esc_html__( 'Search the container for other Complianz triggers/events and retarget them to nh_consent_update (or use built-in Consent checks).', 'nh-cookie-consent' ); ?></li>
 				<li><?php echo esc_html__( 'Deactivate Complianz so only one CMP owns Consent Mode.', 'nh-cookie-consent' ); ?></li>
 			</ol>
