@@ -48,6 +48,7 @@ final class NH_CC_Settings {
 				'gtm_id'             => '',
 				'inject_gtm'         => 0,
 				'mode'               => 'advanced', // advanced | basic
+				'update_via'         => 'gtm', // gtm | plugin — gtm required for Microsoft Consent Mode tag
 				'wait_for_update'    => 500,
 				'url_passthrough'    => 1,
 				'ads_data_redaction' => 1,
@@ -149,6 +150,9 @@ final class NH_CC_Settings {
 
 		$mode = isset( $input['mode'] ) ? sanitize_key( $input['mode'] ) : 'advanced';
 		$out['mode'] = in_array( $mode, array( 'advanced', 'basic' ), true ) ? $mode : 'advanced';
+
+		$via = isset( $input['update_via'] ) ? sanitize_key( $input['update_via'] ) : 'gtm';
+		$out['update_via'] = in_array( $via, array( 'gtm', 'plugin' ), true ) ? $via : 'gtm';
 
 		$wait = isset( $input['wait_for_update'] ) ? (int) $input['wait_for_update'] : 500;
 		$out['wait_for_update'] = max( 0, min( 5000, $wait ) );

@@ -115,7 +115,13 @@
     };
 
     var signals = signalsFromCategories(cats);
-    gtag('consent', 'update', signals);
+    var updateVia = cfg.updateVia === 'plugin' ? 'plugin' : 'gtm';
+
+    // Plugin mode updates Google here. GTM mode leaves update to the Consent - Update tag
+    // (Google + Microsoft Clarity/Bing) so there is only one Consent Update command.
+    if (updateVia === 'plugin') {
+      gtag('consent', 'update', signals);
+    }
 
     if (cfg.adsDataRedaction) {
       gtag('set', 'ads_data_redaction', signals.ad_storage === 'denied');

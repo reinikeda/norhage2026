@@ -86,8 +86,9 @@ final class NH_CC_Front {
 			echo 'gtag("set","ads_data_redaction",true);' . "\n";
 		}
 		if ( is_array( $update_payload ) ) {
-			$cats = $stored['categories'];
-			$dlv  = array(
+			$cats       = $stored['categories'];
+			$update_via = isset( $s['update_via'] ) ? (string) $s['update_via'] : 'gtm';
+			$dlv        = array(
 				'nh_consent'                    => $cats,
 				'nh_consent_source'             => 'stored_choice',
 				'nh_cm_ad_storage'              => $update_payload['ad_storage'],
@@ -105,7 +106,13 @@ final class NH_CC_Front {
 				'personalization_storage'       => $update_payload['personalization_storage'],
 				'security_storage'              => $update_payload['security_storage'],
 			);
-			echo 'gtag("consent","update",' . wp_json_encode( $update_payload ) . ");\n";
+
+			// Plugin mode: update Google Consent Mode here. GTM mode: only push dataLayer;
+			// the GTM “Consent - Update” tag (Google + Microsoft) owns the update command.
+			if ( 'plugin' === $update_via ) {
+				echo 'gtag("consent","update",' . wp_json_encode( $update_payload ) . ");\n";
+			}
+
 			// Two-step dataLayer push so GTM Data Layer Variables resolve before the event.
 			echo 'window.dataLayer.push(' . wp_json_encode( $dlv ) . ");\n";
 			echo 'window.dataLayer.push(' . wp_json_encode( array( 'event' => 'nh_consent_update' ) ) . ");\n";
@@ -205,18 +212,19 @@ final class NH_CC_Front {
 			'nh-cookie-consent',
 			'NH_CC',
 			array(
-				'cookieName'      => NH_CC_COOKIE,
-				'expiryDays'      => (int) $s['cookie_expiry_days'],
-				'revision'        => (int) $s['consent_revision'],
-				'mode'            => (string) $s['mode'],
-				'gtmId'           => (string) $s['gtm_id'],
-				'injectGtm'       => ! empty( $s['inject_gtm'] ),
-				'showReopen'      => ! empty( $s['show_reopen_button'] ),
-				'hasChoice'       => (bool) $stored,
-				'categories'      => $stored ? $stored['categories'] : NH_CC_Consent::reject_all(),
-				'signalsDenied'   => NH_CC_Consent::denied_signals(),
-				'adsDataRedaction'=> ! empty( $s['ads_data_redaction'] ),
-				'urlPassthrough'  => ! empty( $s['url_passthrough'] ),
+				'cookieName'       => NH_CC_COOKIE,
+				'expiryDays'       => (int) $s['cookie_expiry_days'],
+				'revision'         => (int) $s['consent_revision'],
+				'mode'             => (string) $s['mode'],
+				'updateVia'        => (string) ( $s['update_via'] ?? 'gtm' ),
+				'gtmId'            => (string) $s['gtm_id'],
+				'injectGtm'        => ! empty( $s['inject_gtm'] ),
+				'showReopen'       => ! empty( $s['show_reopen_button'] ),
+				'hasChoice'        => (bool) $stored,
+				'categories'       => $stored ? $stored['categories'] : NH_CC_Consent::reject_all(),
+				'signalsDenied'    => NH_CC_Consent::denied_signals(),
+				'adsDataRedaction' => ! empty( $s['ads_data_redaction'] ),
+				'urlPassthrough'   => ! empty( $s['url_passthrough'] ),
 			)
 		);
 	}
