@@ -2146,7 +2146,22 @@ function nh_ig_ceil_gross_to_x9( $gross ) {
 }
 
 /**
+ * Whether a VAT-inclusive amount already ends with *.x9.
+ *
+ * @param float $gross
+ * @return bool
+ */
+function nh_ig_gross_ends_with_x9( $gross ) {
+	$cents = (int) round( (float) $gross * 100, 0, PHP_ROUND_HALF_UP );
+	return 9 === ( $cents % 10 );
+}
+
+/**
  * Adjust one ex-VAT amount so its VAT-inclusive EUR price ends with *.x9.
+ *
+ * Not every *.x9 gross exists with 2-decimal nets and Woo tax rounding
+ * (e.g. 1.99 may be impossible at 21% VAT). Walk upward through *.x9
+ * targets until the invoice math can actually produce one.
  *
  * @param float                    $net
  * @param array<int|string, mixed> $rates
@@ -2166,8 +2181,7 @@ function nh_ig_adjust_net_euro9( $net, $rates, $price_decimals = 2 ) {
 
 	$decimals = (int) $price_decimals;
 	$current  = nh_ig_gross_from_net( $net, $rates, $decimals, true );
-	$target   = nh_ig_ceil_gross_to_x9( $current );
-	if ( abs( $current - $target ) < 0.001 ) {
+	if ( nh_ig_gross_ends_with_x9( $current ) ) {
 		$rates_n = nh_ig_normalize_rates( $rates );
 		$taxes   = array();
 		$tax_sum = 0.0;
@@ -2186,7 +2200,16 @@ function nh_ig_adjust_net_euro9( $net, $rates, $price_decimals = 2 ) {
 		);
 	}
 
-	return nh_ig_split_for_gross( $target, $rates, $net, $decimals );
+	$target = nh_ig_ceil_gross_to_x9( $current );
+	for ( $i = 0; $i < 30; $i++ ) {
+		$split = nh_ig_split_for_gross( $target, $rates, $net, $decimals );
+		if ( nh_ig_gross_ends_with_x9( $split['gross'] ) && ( (float) $split['gross'] + 0.001 ) >= $current ) {
+			return $split;
+		}
+		$target = nh_ig_ceil_gross_to_x9( (float) $target + 0.01 );
+	}
+
+	return nh_ig_split_for_gross( nh_ig_ceil_gross_to_x9( $current ), $rates, $net, $decimals );
 }
 
 /**

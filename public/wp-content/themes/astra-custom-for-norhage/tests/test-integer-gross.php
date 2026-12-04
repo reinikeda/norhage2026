@@ -428,9 +428,24 @@ nh_ig_assert( '20.00 with VAT becomes 20.09', abs( nh_ig_ceil_gross_to_x9( 20.00
 nh_ig_assert( '12.91 with VAT becomes 12.99', abs( nh_ig_ceil_gross_to_x9( 12.91 ) - 12.99 ) < 0.001 );
 
 $euro = nh_ig_adjust_net_euro9( 15.52, nh_ig_rate( 21 ), 2 );
-nh_ig_assert( 'EUR 15.52 before 21% VAT pays a *.x9 gross', abs( ( $euro['gross'] * 100 ) % 10 - 9 ) < 0.001 );
+nh_ig_assert( 'EUR 15.52 before 21% VAT pays a *.x9 gross', nh_ig_gross_ends_with_x9( $euro['gross'] ) );
 nh_ig_assert( 'EUR charm gross is at least the raw VAT gross', $euro['gross'] + 0.001 >= nh_ig_gross_from_net( 15.52, nh_ig_rate( 21 ), 2 ) );
 nh_ig_assert( 'EUR charm net plus VAT equals the *.x9 gross', abs( ( $euro['net'] + $euro['tax'] ) - $euro['gross'] ) < 0.001 );
+
+// 1.99 is often impossible at 21% with 2-decimal nets; must walk to an achievable *.x9.
+$impossible = nh_ig_adjust_net_euro9( 1.64, nh_ig_rate( 21 ), 2 );
+nh_ig_assert( 'impossible 1.99 walks to an achievable *.x9', nh_ig_gross_ends_with_x9( $impossible['gross'] ) );
+nh_ig_assert( 'that walk stays at or above the raw gross', $impossible['gross'] + 0.001 >= nh_ig_gross_from_net( 1.64, nh_ig_rate( 21 ), 2 ) );
+nh_ig_assert( 'walked EUR net plus VAT still balances', abs( ( $impossible['net'] + $impossible['tax'] ) - $impossible['gross'] ) < 0.001 );
+
+$eur_miss = 0;
+for ( $cents = 100; $cents <= 5000; $cents++ ) {
+	$row = nh_ig_adjust_net_euro9( $cents / 100, nh_ig_rate( 21 ), 2 );
+	if ( ! nh_ig_gross_ends_with_x9( $row['gross'] ) ) {
+		$eur_miss++;
+	}
+}
+nh_ig_assert( 'every EUR net from 1.00 to 50.00 can store a *.x9 gross', 0 === $eur_miss );
 
 $GLOBALS['nh_ig_test_currency'] = 'EUR';
 nh_ig_assert( 'save rounding is on for EUR before VAT', nh_ig_should_round_prices_on_save() );
