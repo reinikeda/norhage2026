@@ -8,7 +8,11 @@
  * the nearest whole unit. The invoice stores the before-VAT amount and the
  * VAT that add up to that whole amount.
  *
- * EUR is left on the normal 2-decimal tax math.
+ * On product save (Woo admin, REST/object save, and BEAR Bulk Editor), the
+ * entered ex-VAT regular and sale prices are adjusted with the shop base VAT
+ * so the price with VAT is a whole unit, then that net is written back to
+ * Woo's regular/sale/active price fields. EUR is left on the normal
+ * 2-decimal tax math.
  *
  * The amount shown with VAT is rounded again at display time. A stored sale
  * such as 20% off a whole krone is 2 712,80 with VAT; the shop must show
@@ -2077,6 +2081,200 @@ function nh_ig_filter_pdf_item( $data, $order, $document_type ) {
 }
 
 /**
+ * Whether catalog prices should be snapped to a whole-unit gross on save.
+ *
+ * Only NOK/SEK/DKK, and only when Woo stores prices excluding tax.
+ *
+ * @return bool
+ */
+function nh_ig_should_round_prices_on_save() {
+	if ( ! function_exists( 'get_woocommerce_currency' ) || ! nh_ig_currency_is_whole( get_woocommerce_currency() ) ) {
+		return false;
+	}
+	if ( function_exists( 'wc_prices_include_tax' ) && wc_prices_include_tax() ) {
+		return false;
+	}
+	return true;
+}
+
+/**
+ * Shop base VAT rates for the product tax class (admin/import/BEAR saves).
+ *
+ * @param mixed $product WC_Product or null.
+ * @return array<int|string, array{rate: float, compound: string}>
+ */
+function nh_ig_rates_for_save( $product = null ) {
+	if ( ! class_exists( 'WC_Tax' ) ) {
+		return array();
+	}
+	if ( is_object( $product ) && method_exists( $product, 'is_taxable' ) && ! $product->is_taxable() ) {
+		return array();
+	}
+
+	$tax_class = '';
+	if ( is_object( $product ) && method_exists( $product, 'get_tax_class' ) ) {
+		$tax_class = (string) $product->get_tax_class( 'edit' );
+		if ( ( 'parent' === $tax_class || '' === $tax_class )
+			&& method_exists( $product, 'is_type' )
+			&& $product->is_type( 'variation' )
+			&& method_exists( $product, 'get_parent_id' )
+			&& function_exists( 'wc_get_product' )
+		) {
+			$parent = wc_get_product( $product->get_parent_id() );
+			if ( $parent && method_exists( $parent, 'get_tax_class' ) ) {
+				$tax_class = (string) $parent->get_tax_class( 'edit' );
+			}
+		}
+		if ( 'parent' === $tax_class ) {
+			$tax_class = '';
+		}
+	}
+
+	if ( method_exists( 'WC_Tax', 'get_base_tax_rates' ) ) {
+		return nh_ig_normalize_rates( WC_Tax::get_base_tax_rates( $tax_class ) );
+	}
+
+	return array();
+}
+
+/**
+ * Adjust one entered ex-VAT amount so its VAT-inclusive price is a whole unit.
+ *
+ * @param mixed                                    $net
+ * @param array<int|string, mixed>                 $rates
+ * @param int|null                                 $decimals
+ * @return mixed
+ */
+function nh_ig_round_net_price_for_save( $net, $rates = array(), $decimals = null ) {
+	if ( '' === $net || null === $net ) {
+		return $net;
+	}
+	if ( ! is_numeric( $net ) ) {
+		return $net;
+	}
+
+	$amount = (float) $net;
+	if ( $amount <= 0 ) {
+		return $net;
+	}
+
+	if ( null === $decimals ) {
+		$decimals = function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2;
+	}
+
+	$split = nh_ig_adjust_net( $amount, $rates, (int) $decimals );
+	if ( function_exists( 'wc_format_decimal' ) ) {
+		return wc_format_decimal( $split['net'], (int) $decimals );
+	}
+
+	return $split['net'];
+}
+
+/**
+ * Snap regular, sale and active prices on a product/variation object.
+ *
+ * @param mixed $product WC_Product.
+ * @return void
+ */
+function nh_ig_round_product_prices_on_save( $product ) {
+	if ( ! nh_ig_should_round_prices_on_save() || ! is_object( $product ) ) {
+		return;
+	}
+	if ( method_exists( $product, 'is_type' ) && $product->is_type( 'variable' ) ) {
+		return;
+	}
+	if ( ! method_exists( $product, 'get_regular_price' ) || ! method_exists( $product, 'set_regular_price' ) ) {
+		return;
+	}
+
+	static $depth = 0;
+	if ( $depth > 0 ) {
+		return;
+	}
+	$depth++;
+
+	$rates    = nh_ig_rates_for_save( $product );
+	$decimals = function_exists( 'wc_get_price_decimals' ) ? (int) wc_get_price_decimals() : 2;
+
+	$regular = $product->get_regular_price( 'edit' );
+	if ( '' !== $regular && null !== $regular && is_numeric( $regular ) ) {
+		$rounded = nh_ig_round_net_price_for_save( $regular, $rates, $decimals );
+		if ( (string) $rounded !== (string) $regular ) {
+			$product->set_regular_price( $rounded );
+		}
+	}
+
+	$sale = method_exists( $product, 'get_sale_price' ) ? $product->get_sale_price( 'edit' ) : '';
+	if ( '' !== $sale && null !== $sale && is_numeric( $sale ) && method_exists( $product, 'set_sale_price' ) ) {
+		$rounded_sale = nh_ig_round_net_price_for_save( $sale, $rates, $decimals );
+		if ( (string) $rounded_sale !== (string) $sale ) {
+			$product->set_sale_price( $rounded_sale );
+		}
+	}
+
+	if ( method_exists( $product, 'set_price' ) ) {
+		$sale_now = method_exists( $product, 'get_sale_price' ) ? $product->get_sale_price( 'edit' ) : '';
+		$reg_now  = $product->get_regular_price( 'edit' );
+		if ( '' !== $sale_now && null !== $sale_now && is_numeric( $sale_now ) ) {
+			$product->set_price( $sale_now );
+		} elseif ( '' !== $reg_now && null !== $reg_now && is_numeric( $reg_now ) ) {
+			$product->set_price( $reg_now );
+		}
+	}
+
+	$depth--;
+}
+
+/**
+ * BEAR / bulk editor: round price field values before they are written.
+ *
+ * @param mixed $value
+ * @param int   $product_id
+ * @param string $field_key
+ * @return mixed
+ */
+function nh_ig_filter_woobe_price_field( $value, $product_id = 0, $field_key = '' ) {
+	if ( ! nh_ig_should_round_prices_on_save() ) {
+		return $value;
+	}
+
+	$field_key = (string) $field_key;
+	$keys      = array(
+		'regular_price',
+		'sale_price',
+		'price',
+		'_regular_price',
+		'_sale_price',
+		'_price',
+	);
+	if ( ! in_array( $field_key, $keys, true ) ) {
+		return $value;
+	}
+	if ( '' === $value || null === $value || ! is_numeric( $value ) ) {
+		return $value;
+	}
+
+	$product = null;
+	if ( $product_id && function_exists( 'wc_get_product' ) ) {
+		$product = wc_get_product( (int) $product_id );
+	}
+
+	return nh_ig_round_net_price_for_save( $value, nh_ig_rates_for_save( $product ) );
+}
+
+/**
+ * BEAR number-field calculator path (same rounding as field updates).
+ *
+ * @param mixed  $value
+ * @param string $field_key
+ * @param int    $product_id
+ * @return mixed
+ */
+function nh_ig_filter_woobe_number_field( $value, $field_key = '', $product_id = 0 ) {
+	return nh_ig_filter_woobe_price_field( $value, $product_id, $field_key );
+}
+
+/**
  * @param string $hook
  * @return void
  */
@@ -2122,3 +2320,10 @@ add_filter( 'woocommerce_order_get_tax_totals', 'nh_ig_filter_order_tax_totals',
 add_filter( 'wpo_wcpdf_order_item_data', 'nh_ig_filter_pdf_item', 20, 3 );
 add_filter( 'woocommerce_variation_prices', 'nh_ig_filter_variation_prices', 9999, 3 );
 add_filter( 'woocommerce_get_variation_prices_hash', 'nh_ig_variation_prices_hash' );
+
+// Persist whole-unit nets when prices are saved (Woo admin/REST and BEAR).
+add_action( 'woocommerce_admin_process_product_object', 'nh_ig_round_product_prices_on_save', 20 );
+add_action( 'woocommerce_admin_process_variation_object', 'nh_ig_round_product_prices_on_save', 20, 1 );
+add_action( 'woocommerce_before_product_object_save', 'nh_ig_round_product_prices_on_save', 20 );
+add_filter( 'woobe_before_update_product_field', 'nh_ig_filter_woobe_price_field', 20, 3 );
+add_filter( 'woobe_number_field_manipulation', 'nh_ig_filter_woobe_number_field', 20, 3 );

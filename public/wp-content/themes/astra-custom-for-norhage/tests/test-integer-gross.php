@@ -397,6 +397,110 @@ nh_ig_assert( 'filed VAT is still 190.80', abs( $remapped[5] - 190.80 ) < 0.001 
 $fitted = nh_ig_fit_tax_split( array( 3 => 10.00, 4 => 10.00 ), 20.01, 2 );
 nh_ig_assert( 'a VAT split still adds up to the VAT', abs( array_sum( $fitted ) - 20.01 ) < 0.001 );
 
+if ( ! function_exists( 'wc_prices_include_tax' ) ) {
+	function wc_prices_include_tax() {
+		return false;
+	}
+}
+
+if ( ! function_exists( 'wc_format_decimal' ) ) {
+	function wc_format_decimal( $number, $decimals = 2 ) {
+		return number_format( (float) $number, (int) $decimals, '.', '' );
+	}
+}
+
+nh_ig_assert( 'save rounding is on for whole currencies before VAT', nh_ig_should_round_prices_on_save() );
+
+$saved = nh_ig_round_net_price_for_save( 99.00, nh_ig_rate( 25 ), 2 );
+nh_ig_assert( '99.00 is stored as 99.20 so 124 is paid', abs( (float) $saved - 99.20 ) < 0.001 );
+$saved_exact = nh_ig_round_net_price_for_save( 80.00, nh_ig_rate( 25 ), 2 );
+nh_ig_assert( 'an exact whole gross keeps its net', abs( (float) $saved_exact - 80.00 ) < 0.001 );
+$saved_sale = nh_ig_round_net_price_for_save( 2170.24, nh_ig_rate( 25 ), 2 );
+nh_ig_assert( 'sale 2170.24 is stored for a 2713 gross', abs( (float) $saved_sale - $sale_net['net'] ) < 0.001 );
+nh_ig_assert( 'empty prices stay empty on save', '' === nh_ig_round_net_price_for_save( '', nh_ig_rate( 25 ), 2 ) );
+
+class NH_IG_Test_Product {
+	public $regular = '';
+	public $sale    = '';
+	public $price   = '';
+	public $type    = 'simple';
+
+	public function is_type( $type ) {
+		return $this->type === $type;
+	}
+
+	public function get_regular_price( $context = 'view' ) {
+		unset( $context );
+		return $this->regular;
+	}
+
+	public function set_regular_price( $value ) {
+		$this->regular = $value;
+	}
+
+	public function get_sale_price( $context = 'view' ) {
+		unset( $context );
+		return $this->sale;
+	}
+
+	public function set_sale_price( $value ) {
+		$this->sale = $value;
+	}
+
+	public function get_price( $context = 'view' ) {
+		unset( $context );
+		return $this->price;
+	}
+
+	public function set_price( $value ) {
+		$this->price = $value;
+	}
+
+	public function is_taxable() {
+		return true;
+	}
+
+	public function get_tax_class( $context = 'view' ) {
+		unset( $context );
+		return '';
+	}
+}
+
+$product = new NH_IG_Test_Product();
+$product->regular = '99.40';
+$product->sale    = '2170.24';
+$product->price   = '2170.24';
+
+// No WC_Tax in this CLI test, so rates are empty and the net itself becomes whole.
+nh_ig_round_product_prices_on_save( $product );
+nh_ig_assert( 'without rates a 99.40 regular becomes 99', abs( (float) $product->regular - 99 ) < 0.001 );
+nh_ig_assert( 'without rates a 2170.24 sale becomes 2170', abs( (float) $product->sale - 2170 ) < 0.001 );
+nh_ig_assert( 'active price follows the rounded sale', abs( (float) $product->price - 2170 ) < 0.001 );
+
+$variable = new NH_IG_Test_Product();
+$variable->type    = 'variable';
+$variable->regular = '99.40';
+nh_ig_round_product_prices_on_save( $variable );
+nh_ig_assert( 'variable parents are not rounded on save', '99.40' === $variable->regular );
+
+$bear = nh_ig_filter_woobe_price_field( 99.40, 0, 'regular_price' );
+nh_ig_assert( 'BEAR regular_price is rounded when rates are missing', abs( (float) $bear - 99 ) < 0.001 );
+$bear_other = nh_ig_filter_woobe_price_field( 99.40, 0, 'post_title' );
+nh_ig_assert( 'BEAR non-price fields are left alone', abs( (float) $bear_other - 99.40 ) < 0.001 );
+
+$with_vat = nh_ig_filter_woobe_price_field( 99.00, 0, 'regular_price' );
+// Still no WC_Tax here, so this path cannot apply 25%. Direct helper covers that case above.
+nh_ig_assert( 'BEAR leaves an already-whole net unchanged without rates', abs( (float) $with_vat - 99 ) < 0.001 );
+
+nh_ig_assert(
+	'save rounding hooks Woo and BEAR',
+	false !== strpos( $source, "add_action( 'woocommerce_admin_process_product_object', 'nh_ig_round_product_prices_on_save', 20 )" )
+	&& false !== strpos( $source, "add_action( 'woocommerce_admin_process_variation_object', 'nh_ig_round_product_prices_on_save', 20, 1 )" )
+	&& false !== strpos( $source, "add_action( 'woocommerce_before_product_object_save', 'nh_ig_round_product_prices_on_save', 20 )" )
+	&& false !== strpos( $source, "add_filter( 'woobe_before_update_product_field', 'nh_ig_filter_woobe_price_field', 20, 3 )" )
+	&& false !== strpos( $source, "add_filter( 'woobe_number_field_manipulation', 'nh_ig_filter_woobe_number_field', 20, 3 )" )
+);
+
 if ( $failures > 0 ) {
 	fwrite( STDERR, "{$failures} failed\n" );
 	exit( 1 );
