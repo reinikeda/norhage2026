@@ -191,10 +191,11 @@ final class NH_CC_Admin {
 			<hr />
 			<h2><?php echo esc_html__( 'GTM checklist', 'nh-cookie-consent' ); ?></h2>
 			<ol>
-				<li><?php echo esc_html__( 'In GTM, open Admin → Container Settings → Enable consent overview.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Require analytics_storage on GA4 tags; require ad_storage / ad_user_data / ad_personalization on Google Ads tags as needed.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Optional: trigger on custom event nh_consent_update if non-Google tags should wait for a choice.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Deactivate Complianz (or any other CMP) so only one banner sets Consent Mode.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'GTM4WP → Consent mode: turn OFF “Google Consent Mode”. This plugin already sends default + update; leaving both on can conflict.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'In GTM, Admin → Container Settings → Enable consent overview. Require analytics_storage on GA4; require ad_storage / ad_user_data / ad_personalization on Ads tags.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Replace the Complianz trigger on “Consent - Update” with Custom Event nh_consent_update. Do not hardcode all signals to granted — map each field to Data Layer Variables nh_cm_ad_storage, nh_cm_analytics_storage, etc.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Search the container for other Complianz triggers/events and retarget them to nh_consent_update (or use built-in Consent checks).', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Deactivate Complianz so only one CMP owns Consent Mode.', 'nh-cookie-consent' ); ?></li>
 			</ol>
 			<p><code>[nh_cookie_settings]</code> — <?php echo esc_html__( 'button that reopens preferences.', 'nh-cookie-consent' ); ?><br />
 			<code>[nh_cookie_table]</code> — <?php echo esc_html__( 'category declaration table for the privacy/cookie page.', 'nh-cookie-consent' ); ?></p>
