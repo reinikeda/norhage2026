@@ -214,21 +214,23 @@ final class NH_CC_Front {
 		}
 
 		$s       = NH_CC_Settings::get();
+		$copy    = NH_CC_Settings::front_copy();
 		$stored  = self::stored_consent();
 		$cats    = $stored ? $stored['categories'] : NH_CC_Consent::reject_all();
 		$privacy = NH_CC_Settings::privacy_url( $s );
 		$cookie  = ! empty( $s['cookie_policy_url'] ) ? (string) $s['cookie_policy_url'] : '';
+		$reopen  = $copy['btn_reopen'];
 		$hidden  = $stored ? ' hidden' : '';
 		?>
 		<div id="nh-cc" class="nh-cc" data-has-choice="<?php echo $stored ? '1' : '0'; ?>"<?php echo $hidden ? ' hidden' : ''; ?> role="dialog" aria-modal="true" aria-labelledby="nh-cc-title" aria-describedby="nh-cc-desc">
 			<div class="nh-cc__panel">
 				<div class="nh-cc__intro">
-					<h2 id="nh-cc-title" class="nh-cc__title"><?php echo esc_html( (string) $s['title'] ); ?></h2>
-					<p id="nh-cc-desc" class="nh-cc__desc"><?php echo esc_html( (string) $s['description'] ); ?></p>
+					<h2 id="nh-cc-title" class="nh-cc__title"><?php echo esc_html( $copy['title'] ); ?></h2>
+					<p id="nh-cc-desc" class="nh-cc__desc"><?php echo esc_html( $copy['description'] ); ?></p>
 					<?php if ( $privacy || $cookie ) : ?>
 						<p class="nh-cc__links">
 							<?php if ( $privacy ) : ?>
-								<a href="<?php echo esc_url( $privacy ); ?>"><?php echo esc_html( (string) $s['policy_link_label'] ); ?></a>
+								<a href="<?php echo esc_url( $privacy ); ?>"><?php echo esc_html( $copy['policy_link_label'] ); ?></a>
 							<?php endif; ?>
 							<?php if ( $privacy && $cookie ) : ?>
 								<span aria-hidden="true"> · </span>
@@ -241,37 +243,41 @@ final class NH_CC_Front {
 				</div>
 
 				<div class="nh-cc__actions" data-nh-cc-actions>
-					<button type="button" class="nh-cc__btn nh-cc__btn--primary" data-nh-cc-accept><?php echo esc_html( (string) $s['btn_accept'] ); ?></button>
-					<button type="button" class="nh-cc__btn nh-cc__btn--ghost" data-nh-cc-reject><?php echo esc_html( (string) $s['btn_reject'] ); ?></button>
-					<button type="button" class="nh-cc__btn nh-cc__btn--text" data-nh-cc-customize aria-expanded="false" aria-controls="nh-cc-prefs"><?php echo esc_html( (string) $s['btn_customize'] ); ?></button>
+					<button type="button" class="nh-cc__btn nh-cc__btn--primary" data-nh-cc-accept><?php echo esc_html( $copy['btn_accept'] ); ?></button>
+					<button type="button" class="nh-cc__btn nh-cc__btn--ghost" data-nh-cc-reject><?php echo esc_html( $copy['btn_reject'] ); ?></button>
+					<button type="button" class="nh-cc__btn nh-cc__btn--text" data-nh-cc-customize aria-expanded="false" aria-controls="nh-cc-prefs"><?php echo esc_html( $copy['btn_customize'] ); ?></button>
 				</div>
 
 				<div id="nh-cc-prefs" class="nh-cc__prefs" hidden>
-					<h3 class="nh-cc__prefs-title"><?php echo esc_html( (string) $s['prefs_title'] ); ?></h3>
+					<h3 class="nh-cc__prefs-title"><?php echo esc_html( $copy['prefs_title'] ); ?></h3>
 					<ul class="nh-cc__cats">
 						<li class="nh-cc__cat">
 							<label class="nh-cc__cat-head">
-								<span><?php echo esc_html( (string) $s['necessary_label'] ); ?></span>
+								<span><?php echo esc_html( $copy['necessary_label'] ); ?></span>
 								<input type="checkbox" checked disabled data-nh-cc-cat="necessary" />
 							</label>
-							<p><?php echo esc_html( (string) $s['necessary_desc'] ); ?></p>
+							<p><?php echo esc_html( $copy['necessary_desc'] ); ?></p>
 						</li>
 						<?php
-						self::category_row( 'preferences', (string) $s['preferences_label'], (string) $s['preferences_desc'], ! empty( $cats['preferences'] ) );
-						self::category_row( 'analytics', (string) $s['analytics_label'], (string) $s['analytics_desc'], ! empty( $cats['analytics'] ) );
-						self::category_row( 'marketing', (string) $s['marketing_label'], (string) $s['marketing_desc'], ! empty( $cats['marketing'] ) );
+						self::category_row( 'preferences', $copy['preferences_label'], $copy['preferences_desc'], ! empty( $cats['preferences'] ) );
+						self::category_row( 'analytics', $copy['analytics_label'], $copy['analytics_desc'], ! empty( $cats['analytics'] ) );
+						self::category_row( 'marketing', $copy['marketing_label'], $copy['marketing_desc'], ! empty( $cats['marketing'] ) );
 						?>
 					</ul>
 					<div class="nh-cc__prefs-actions">
-						<button type="button" class="nh-cc__btn nh-cc__btn--primary" data-nh-cc-save><?php echo esc_html( (string) $s['btn_save'] ); ?></button>
+						<button type="button" class="nh-cc__btn nh-cc__btn--primary" data-nh-cc-save><?php echo esc_html( $copy['btn_save'] ); ?></button>
 					</div>
 				</div>
 			</div>
 		</div>
 
 		<?php if ( ! empty( $s['show_reopen_button'] ) ) : ?>
-			<button type="button" id="nh-cc-reopen" class="nh-cc-reopen"<?php echo $stored ? '' : ' hidden'; ?> data-nh-cc-reopen>
-				<?php echo esc_html( (string) $s['btn_reopen'] ); ?>
+			<button type="button" id="nh-cc-reopen" class="nh-cc-reopen"<?php echo $stored ? '' : ' hidden'; ?> data-nh-cc-reopen aria-label="<?php echo esc_attr( $reopen ); ?>" title="<?php echo esc_attr( $reopen ); ?>">
+				<span class="nh-cc-reopen__icon" aria-hidden="true">
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" focusable="false">
+						<path fill="currentColor" d="M12 2a9.5 9.5 0 0 0-1.1 18.94A9.5 9.5 0 0 0 21.5 12.8c0-.3-.24-.54-.54-.5a3.4 3.4 0 0 1-3.66-3.66c.04-.3-.2-.54-.5-.54A9.5 9.5 0 0 0 12 2Zm-2.4 6.1a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3Zm4.55 1.7a1 1 0 1 1 0 2 1 1 0 0 1 0-2ZM8.9 13.2a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Zm4.8.95a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2Z"/>
+					</svg>
+				</span>
 			</button>
 		<?php endif; ?>
 		<?php
@@ -303,8 +309,7 @@ final class NH_CC_Front {
 	 * @return string
 	 */
 	public static function shortcode_settings() {
-		$s = NH_CC_Settings::get();
-		$label = (string) $s['btn_reopen'];
+		$label = NH_CC_Settings::copy( 'btn_reopen' );
 		return '<button type="button" class="nh-cc-settings-link" data-nh-cc-reopen>' . esc_html( $label ) . '</button>';
 	}
 
@@ -314,12 +319,12 @@ final class NH_CC_Front {
 	 * @return string
 	 */
 	public static function shortcode_table() {
-		$s = NH_CC_Settings::get();
+		$copy = NH_CC_Settings::front_copy();
 		$rows = array(
-			array( $s['necessary_label'], $s['necessary_desc'], __( 'Always active', 'nh-cookie-consent' ) ),
-			array( $s['preferences_label'], $s['preferences_desc'], 'personalization_storage' ),
-			array( $s['analytics_label'], $s['analytics_desc'], 'analytics_storage' ),
-			array( $s['marketing_label'], $s['marketing_desc'], 'ad_storage, ad_user_data, ad_personalization' ),
+			array( $copy['necessary_label'], $copy['necessary_desc'], __( 'Always active', 'nh-cookie-consent' ) ),
+			array( $copy['preferences_label'], $copy['preferences_desc'], 'personalization_storage' ),
+			array( $copy['analytics_label'], $copy['analytics_desc'], 'analytics_storage' ),
+			array( $copy['marketing_label'], $copy['marketing_desc'], 'ad_storage, ad_user_data, ad_personalization' ),
 		);
 
 		ob_start();

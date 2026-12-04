@@ -10,46 +10,59 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class NH_CC_Settings {
 
 	/**
-	 * Default option values.
+	 * English source strings for front copy (used as option defaults + gettext msgids).
 	 *
-	 * @return array<string,mixed>
+	 * @return array<string,string>
 	 */
-	public static function defaults() {
+	public static function english_copy() {
 		return array(
-			'enabled'             => 1,
-			'gtm_id'              => '',
-			'inject_gtm'          => 0,
-			'mode'                => 'advanced', // advanced | basic
-			'wait_for_update'     => 500,
-			'url_passthrough'     => 1,
-			'ads_data_redaction'  => 1,
-			'cookie_expiry_days'  => 182,
-			'consent_revision'    => 1,
-			'show_reopen_button'  => 1,
-			'privacy_policy_url'  => '',
-			'cookie_policy_url'   => '',
-			'title'               => __( 'We value your privacy', 'nh-cookie-consent' ),
-			'description'         => __( 'We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories.', 'nh-cookie-consent' ),
-			'btn_accept'          => __( 'Accept all', 'nh-cookie-consent' ),
-			'btn_reject'          => __( 'Reject all', 'nh-cookie-consent' ),
-			'btn_customize'       => __( 'Customize', 'nh-cookie-consent' ),
-			'btn_save'            => __( 'Save preferences', 'nh-cookie-consent' ),
-			'btn_reopen'          => __( 'Cookie settings', 'nh-cookie-consent' ),
-			'prefs_title'         => __( 'Cookie preferences', 'nh-cookie-consent' ),
-			'necessary_label'     => __( 'Necessary', 'nh-cookie-consent' ),
-			'necessary_desc'      => __( 'Required for security, checkout, cart, and core shop features. Always on.', 'nh-cookie-consent' ),
-			'preferences_label'   => __( 'Preferences', 'nh-cookie-consent' ),
-			'preferences_desc'    => __( 'Remembers choices such as language, VAT display, and similar convenience settings.', 'nh-cookie-consent' ),
-			'analytics_label'     => __( 'Analytics', 'nh-cookie-consent' ),
-			'analytics_desc'      => __( 'Helps us understand how visitors use the site (for example Google Analytics via GTM).', 'nh-cookie-consent' ),
-			'marketing_label'     => __( 'Marketing', 'nh-cookie-consent' ),
-			'marketing_desc'      => __( 'Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM).', 'nh-cookie-consent' ),
-			'policy_link_label'   => __( 'Privacy policy', 'nh-cookie-consent' ),
+			'title'             => 'We value your privacy',
+			'description'       => 'We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories.',
+			'btn_accept'        => 'Accept all',
+			'btn_reject'        => 'Reject all',
+			'btn_customize'     => 'Customize',
+			'btn_save'          => 'Save preferences',
+			'btn_reopen'        => 'Cookie settings',
+			'prefs_title'       => 'Cookie preferences',
+			'necessary_label'   => 'Necessary',
+			'necessary_desc'    => 'Required for security, checkout, cart, and core shop features. Always on.',
+			'preferences_label' => 'Preferences',
+			'preferences_desc'  => 'Remembers choices such as language, VAT display, and similar convenience settings.',
+			'analytics_label'   => 'Analytics',
+			'analytics_desc'    => 'Helps us understand how visitors use the site (for example Google Analytics via GTM).',
+			'marketing_label'   => 'Marketing',
+			'marketing_desc'    => 'Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM).',
+			'policy_link_label' => 'Privacy policy',
 		);
 	}
 
 	/**
-	 * Merged settings.
+	 * Default option values (English copy stored so each locale can translate via .mo).
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function defaults() {
+		return array_merge(
+			array(
+				'enabled'            => 1,
+				'gtm_id'             => '',
+				'inject_gtm'         => 0,
+				'mode'               => 'advanced', // advanced | basic
+				'wait_for_update'    => 500,
+				'url_passthrough'    => 1,
+				'ads_data_redaction' => 1,
+				'cookie_expiry_days' => 182,
+				'consent_revision'   => 1,
+				'show_reopen_button' => 1,
+				'privacy_policy_url' => '',
+				'cookie_policy_url'  => '',
+			),
+			self::english_copy()
+		);
+	}
+
+	/**
+	 * Merged settings (raw option values; English when unset).
 	 *
 	 * @return array<string,mixed>
 	 */
@@ -59,6 +72,41 @@ final class NH_CC_Settings {
 			$saved = array();
 		}
 		return array_merge( self::defaults(), $saved );
+	}
+
+	/**
+	 * Front-end copy: translate English defaults; keep custom admin overrides as-is.
+	 *
+	 * @param string $key Copy key.
+	 * @return string
+	 */
+	public static function copy( $key ) {
+		$english = self::english_copy();
+		if ( ! isset( $english[ $key ] ) ) {
+			return '';
+		}
+
+		$saved_all = get_option( NH_CC_OPT, array() );
+		$saved     = is_array( $saved_all ) && isset( $saved_all[ $key ] ) ? (string) $saved_all[ $key ] : '';
+
+		if ( $saved === '' || $saved === $english[ $key ] ) {
+			return __( $english[ $key ], 'nh-cookie-consent' );
+		}
+
+		return $saved;
+	}
+
+	/**
+	 * All translated front copy keys.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function front_copy() {
+		$out = array();
+		foreach ( array_keys( self::english_copy() ) as $key ) {
+			$out[ $key ] = self::copy( $key );
+		}
+		return $out;
 	}
 
 	/**
@@ -117,26 +165,7 @@ final class NH_CC_Settings {
 			$out[ $key ] = $raw !== '' ? esc_url_raw( $raw ) : '';
 		}
 
-		$text_keys = array(
-			'title',
-			'description',
-			'btn_accept',
-			'btn_reject',
-			'btn_customize',
-			'btn_save',
-			'btn_reopen',
-			'prefs_title',
-			'necessary_label',
-			'necessary_desc',
-			'preferences_label',
-			'preferences_desc',
-			'analytics_label',
-			'analytics_desc',
-			'marketing_label',
-			'marketing_desc',
-			'policy_link_label',
-		);
-
+		$text_keys = array_keys( self::english_copy() );
 		foreach ( $text_keys as $key ) {
 			if ( ! isset( $input[ $key ] ) ) {
 				continue;

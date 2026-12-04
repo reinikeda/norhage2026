@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nh-cookie-consent 1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 09:00+0000\n"
+"Last-Translator: Daiva Reinike <norhageseo@gmail.com>\n"
+"Language-Team: German\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Cursor\n"
+
+
+msgid "We value your privacy"
+msgstr "Wir schützen Ihre Privatsphäre"
+
+msgid "We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories."
+msgstr "Wir verwenden Cookies, um den Shop zu betreiben, den Traffic zu messen und Anzeigen zu verbessern. Sie können alle akzeptieren, nicht notwendige Cookies ablehnen oder Kategorien wählen."
+
+msgid "Accept all"
+msgstr "Alle akzeptieren"
+
+msgid "Reject all"
+msgstr "Alle ablehnen"
+
+msgid "Customize"
+msgstr "Anpassen"
+
+msgid "Save preferences"
+msgstr "Einstellungen speichern"
+
+msgid "Cookie settings"
+msgstr "Cookie-Einstellungen"
+
+msgid "Cookie preferences"
+msgstr "Cookie-Einstellungen"
+
+msgid "Necessary"
+msgstr "Notwendig"
+
+msgid "Required for security, checkout, cart, and core shop features. Always on."
+msgstr "Erforderlich für Sicherheit, Checkout, Warenkorb und zentrale Shop-Funktionen. Immer aktiv."
+
+msgid "Preferences"
+msgstr "Präferenzen"
+
+msgid "Remembers choices such as language, VAT display, and similar convenience settings."
+msgstr "Speichert Einstellungen wie Sprache, MwSt.-Anzeige und ähnliche Komforteinstellungen."
+
+msgid "Analytics"
+msgstr "Analyse"
+
+msgid "Helps us understand how visitors use the site (for example Google Analytics via GTM)."
+msgstr "Hilft uns zu verstehen, wie Besucher die Website nutzen (z. B. Google Analytics über GTM)."
+
+msgid "Marketing"
+msgstr "Marketing"
+
+msgid "Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM)."
+msgstr "Wird für Anzeigenmessung, Remarketing und personalisierte Anzeigen verwendet (Google Ads und ähnliche Tags über GTM)."
+
+msgid "Privacy policy"
+msgstr "Datenschutzerklärung"
+
+msgid "Cookie policy"
+msgstr "Cookie-Richtlinie"
+
+msgid "Always active"
+msgstr "Immer aktiv"
+
+msgid "Category"
+msgstr "Kategorie"
+
+msgid "Purpose"
+msgstr "Zweck"
+
+msgid "Consent Mode signals"
+msgstr "Consent-Mode-Signale"

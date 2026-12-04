@@ -162,6 +162,7 @@ final class NH_CC_Admin {
 				</table>
 
 				<h2 class="title"><?php echo esc_html__( 'Banner copy', 'nh-cookie-consent' ); ?></h2>
+				<p class="description"><?php echo esc_html__( 'Leave English defaults unchanged to use the built-in translations for each site language. Custom text overrides translations.', 'nh-cookie-consent' ); ?></p>
 				<table class="form-table" role="presentation">
 					<?php
 					self::text_row( 'title', __( 'Title', 'nh-cookie-consent' ), $s, 'text' );
