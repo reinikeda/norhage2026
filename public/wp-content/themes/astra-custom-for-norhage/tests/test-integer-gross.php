@@ -524,8 +524,62 @@ nh_ig_assert( 'active price follows the rounded sale', abs( (float) $product->pr
 $variable = new NH_IG_Test_Product();
 $variable->type    = 'variable';
 $variable->regular = '99.40';
-nh_ig_round_product_prices_on_save( $variable );
-nh_ig_assert( 'variable parents are not rounded on save', '99.40' === $variable->regular );
+nh_ig_assert( 'variable parents are not rounded in-place', false === nh_ig_round_product_prices_on_save( $variable ) );
+nh_ig_assert( 'variable parent price stays untouched', '99.40' === $variable->regular );
+
+class NH_IG_Test_Variation extends NH_IG_Test_Product {
+	public $type = 'variation';
+	public $saved = false;
+
+	public function save() {
+		$this->saved = true;
+	}
+}
+
+class NH_IG_Test_Variable extends NH_IG_Test_Product {
+	public $type = 'variable';
+	public $children = array();
+	public $id = 500;
+
+	public function get_id() {
+		return $this->id;
+	}
+
+	public function get_children() {
+		return array_keys( $this->children );
+	}
+}
+
+$child_a = new NH_IG_Test_Variation();
+$child_a->regular = '99.40';
+$child_a->sale    = '80.40';
+$child_a->price   = '80.40';
+$child_b = new NH_IG_Test_Variation();
+$child_b->regular = '80.00';
+$child_b->price   = '80.00';
+
+$parent = new NH_IG_Test_Variable();
+$parent->children = array(
+	11 => $child_a,
+	12 => $child_b,
+);
+
+if ( ! function_exists( 'wc_get_product' ) ) {
+	function wc_get_product( $id ) {
+		global $nh_ig_test_products;
+		return isset( $nh_ig_test_products[ $id ] ) ? $nh_ig_test_products[ $id ] : false;
+	}
+}
+$GLOBALS['nh_ig_test_products'] = array(
+	11 => $child_a,
+	12 => $child_b,
+);
+
+$updated = nh_ig_round_variable_children_on_save( $parent );
+nh_ig_assert( 'variable save rewrites variation prices that need rounding', 1 === $updated );
+nh_ig_assert( 'child regular is rounded and saved', abs( (float) $child_a->regular - 99 ) < 0.001 && $child_a->saved );
+nh_ig_assert( 'child sale is rounded and saved', abs( (float) $child_a->sale - 80 ) < 0.001 );
+nh_ig_assert( 'already-whole child is left unsaved', ! $child_b->saved && abs( (float) $child_b->regular - 80 ) < 0.001 );
 
 $bear = nh_ig_filter_woobe_price_field( 99.40, 0, 'regular_price' );
 nh_ig_assert( 'BEAR regular_price is rounded when rates are missing', abs( (float) $bear - 99 ) < 0.001 );
@@ -541,6 +595,8 @@ nh_ig_assert(
 	false !== strpos( $source, "add_action( 'woocommerce_admin_process_product_object', 'nh_ig_round_product_prices_on_save', 20 )" )
 	&& false !== strpos( $source, "add_action( 'woocommerce_admin_process_variation_object', 'nh_ig_round_product_prices_on_save', 20, 1 )" )
 	&& false !== strpos( $source, "add_action( 'woocommerce_before_product_object_save', 'nh_ig_round_product_prices_on_save', 20 )" )
+	&& false !== strpos( $source, "add_action( 'woocommerce_after_product_object_save', 'nh_ig_after_product_object_save_round_children', 20 )" )
+	&& false !== strpos( $source, "add_action( 'woocommerce_product_quick_edit_save', 'nh_ig_quick_edit_round_prices', 20 )" )
 	&& false !== strpos( $source, "add_filter( 'woobe_before_update_product_field', 'nh_ig_filter_woobe_price_field', 20, 3 )" )
 	&& false !== strpos( $source, "add_filter( 'woobe_number_field_manipulation', 'nh_ig_filter_woobe_number_field', 20, 3 )" )
 );
