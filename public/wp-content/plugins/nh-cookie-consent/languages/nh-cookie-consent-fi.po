@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nh-cookie-consent 1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 09:00+0000\n"
+"Last-Translator: Daiva Reinike <norhageseo@gmail.com>\n"
+"Language-Team: Finnish\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Cursor\n"
+
+
+msgid "We value your privacy"
+msgstr "Arvostamme yksityisyyttäsi"
+
+msgid "We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories."
+msgstr "Käytämme evästeitä kaupan toimintaan, liikenteen mittaamiseen ja mainosten parantamiseen. Voit hyväksyä kaikki, hylätä ei-välttämättömät evästeet tai valita kategoriat."
+
+msgid "Accept all"
+msgstr "Hyväksy kaikki"
+
+msgid "Reject all"
+msgstr "Hylkää kaikki"
+
+msgid "Customize"
+msgstr "Mukauta"
+
+msgid "Save preferences"
+msgstr "Tallenna asetukset"
+
+msgid "Cookie settings"
+msgstr "Evästeasetukset"
+
+msgid "Cookie preferences"
+msgstr "Evästeasetukset"
+
+msgid "Necessary"
+msgstr "Välttämättömät"
+
+msgid "Required for security, checkout, cart, and core shop features. Always on."
+msgstr "Tarvitaan turvallisuuteen, kassaan, ostoskoriin ja kaupan perustoimintoihin. Aina käytössä."
+
+msgid "Preferences"
+msgstr "Asetukset"
+
+msgid "Remembers choices such as language, VAT display, and similar convenience settings."
+msgstr "Muistaa valintoja kuten kielen, ALV-näytön ja vastaavat mukavuusasetukset."
+
+msgid "Analytics"
+msgstr "Analytiikka"
+
+msgid "Helps us understand how visitors use the site (for example Google Analytics via GTM)."
+msgstr "Auttaa meitä ymmärtämään, miten kävijät käyttävät sivustoa (esim. Google Analytics GTM:n kautta)."
+
+msgid "Marketing"
+msgstr "Markkinointi"
+
+msgid "Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM)."
+msgstr "Käytetään mainonnan mittaamiseen, uudelleenmarkkinointiin ja personoituihin mainoksiin (Google Ads ja vastaavat tagit GTM:n kautta)."
+
+msgid "Privacy policy"
+msgstr "Tietosuojaseloste"
+
+msgid "Cookie policy"
+msgstr "Evästekäytäntö"
+
+msgid "Always active"
+msgstr "Aina käytössä"
+
+msgid "Category"
+msgstr "Kategoria"
+
+msgid "Purpose"
+msgstr "Tarkoitus"
+
+msgid "Consent Mode signals"
+msgstr "Consent Mode -signaalit"

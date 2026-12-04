@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nh-cookie-consent 1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 09:00+0000\n"
+"Last-Translator: Daiva Reinike <norhageseo@gmail.com>\n"
+"Language-Team: Lithuanian\n"
+"Language: lt_LT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Cursor\n"
+
+
+msgid "We value your privacy"
+msgstr "Gerbiame jūsų privatumą"
+
+msgid "We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories."
+msgstr "Naudojame slapukus parduotuvei veikti, srautui matuoti ir reklamai tobulinti. Galite sutikti su visais, atmesti nebūtinus slapukus arba pasirinkti kategorijas."
+
+msgid "Accept all"
+msgstr "Sutikti su visais"
+
+msgid "Reject all"
+msgstr "Atmesti visus"
+
+msgid "Customize"
+msgstr "Pasirinkti"
+
+msgid "Save preferences"
+msgstr "Išsaugoti nustatymus"
+
+msgid "Cookie settings"
+msgstr "Slapukų nustatymai"
+
+msgid "Cookie preferences"
+msgstr "Slapukų pasirinkimai"
+
+msgid "Necessary"
+msgstr "Būtinieji"
+
+msgid "Required for security, checkout, cart, and core shop features. Always on."
+msgstr "Reikalingi saugumui, atsiskaitymui, krepšeliui ir pagrindinėms parduotuvės funkcijoms. Visada įjungti."
+
+msgid "Preferences"
+msgstr "Nuostatos"
+
+msgid "Remembers choices such as language, VAT display, and similar convenience settings."
+msgstr "Įsimena pasirinkimus, pvz., kalbą, PVM rodymą ir panašius patogumo nustatymus."
+
+msgid "Analytics"
+msgstr "Analitika"
+
+msgid "Helps us understand how visitors use the site (for example Google Analytics via GTM)."
+msgstr "Padeda suprasti, kaip lankytojai naudojasi svetaine (pvz., Google Analytics per GTM)."
+
+msgid "Marketing"
+msgstr "Rinkodara"
+
+msgid "Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM)."
+msgstr "Naudojami reklamos matavimui, remarketingui ir suasmenintai reklamai (Google Ads ir panašios žymos per GTM)."
+
+msgid "Privacy policy"
+msgstr "Privatumo politika"
+
+msgid "Cookie policy"
+msgstr "Slapukų politika"
+
+msgid "Always active"
+msgstr "Visada aktyvūs"
+
+msgid "Category"
+msgstr "Kategorija"
+
+msgid "Purpose"
+msgstr "Paskirtis"
+
+msgid "Consent Mode signals"
+msgstr "Consent Mode signalai"

@@ -61,6 +61,8 @@
 !/public/wp-content/plugins/nh-pvc-strip-calculator/**
 !/public/wp-content/plugins/nh-wishlist/
 !/public/wp-content/plugins/nh-wishlist/**
+!/public/wp-content/plugins/nh-cookie-consent/
+!/public/wp-content/plugins/nh-cookie-consent/**
 
 # Uploads
 /public/wp-content/uploads/

@@ -1,0 +1,81 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nh-cookie-consent 1.0.1\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 00:00+0000\n"
+"PO-Revision-Date: 2026-12-04 09:00+0000\n"
+"Last-Translator: Daiva Reinike <norhageseo@gmail.com>\n"
+"Language-Team: Swedish\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Cursor\n"
+
+
+msgid "We value your privacy"
+msgstr "Vi värnar om din integritet"
+
+msgid "We use cookies to run the shop, measure traffic, and improve ads. You can accept all, reject non-essential cookies, or choose categories."
+msgstr "Vi använder cookies för att driva butiken, mäta trafik och förbättra annonser. Du kan acceptera alla, avvisa icke nödvändiga cookies eller välja kategorier."
+
+msgid "Accept all"
+msgstr "Acceptera alla"
+
+msgid "Reject all"
+msgstr "Avvisa alla"
+
+msgid "Customize"
+msgstr "Anpassa"
+
+msgid "Save preferences"
+msgstr "Spara inställningar"
+
+msgid "Cookie settings"
+msgstr "Cookieinställningar"
+
+msgid "Cookie preferences"
+msgstr "Cookieinställningar"
+
+msgid "Necessary"
+msgstr "Nödvändiga"
+
+msgid "Required for security, checkout, cart, and core shop features. Always on."
+msgstr "Krävs för säkerhet, kassa, varukorg och grundläggande butiksfunktioner. Alltid på."
+
+msgid "Preferences"
+msgstr "Preferenser"
+
+msgid "Remembers choices such as language, VAT display, and similar convenience settings."
+msgstr "Kommer ihåg val som språk, momsvisning och liknande bekvämlighetsinställningar."
+
+msgid "Analytics"
+msgstr "Analys"
+
+msgid "Helps us understand how visitors use the site (for example Google Analytics via GTM)."
+msgstr "Hjälper oss att förstå hur besökare använder webbplatsen (till exempel Google Analytics via GTM)."
+
+msgid "Marketing"
+msgstr "Marknadsföring"
+
+msgid "Used for advertising measurement, remarketing, and personalized ads (Google Ads and similar tags via GTM)."
+msgstr "Används för annonsmätning, remarketing och personaliserade annonser (Google Ads och liknande taggar via GTM)."
+
+msgid "Privacy policy"
+msgstr "Integritetspolicy"
+
+msgid "Cookie policy"
+msgstr "Cookiepolicy"
+
+msgid "Always active"
+msgstr "Alltid aktiva"
+
+msgid "Category"
+msgstr "Kategori"
+
+msgid "Purpose"
+msgstr "Syfte"
+
+msgid "Consent Mode signals"
+msgstr "Consent Mode-signaler"
