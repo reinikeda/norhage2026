@@ -100,6 +100,16 @@ final class NH_CC_Admin {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="nh_cc_update_via"><?php echo esc_html__( 'Consent update via', 'nh-cookie-consent' ); ?></label></th>
+						<td>
+							<select id="nh_cc_update_via" name="<?php echo esc_attr( NH_CC_OPT ); ?>[update_via]">
+								<option value="gtm" <?php selected( ( $s['update_via'] ?? 'gtm' ), 'gtm' ); ?>><?php echo esc_html__( 'GTM tag (required for Microsoft Clarity/Bing Consent Mode)', 'nh-cookie-consent' ); ?></option>
+								<option value="plugin" <?php selected( ( $s['update_via'] ?? 'gtm' ), 'plugin' ); ?>><?php echo esc_html__( 'This plugin (Google only; pause the GTM Consent - Update tag)', 'nh-cookie-consent' ); ?></option>
+							</select>
+							<p class="description"><?php echo esc_html__( 'GTM mode: plugin sets defaults + pushes nh_consent_update; your Simo Ahava “Consent - Update” tag applies Google + Microsoft updates. Do not also let the plugin update, or you get a double Consent Update.', 'nh-cookie-consent' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="nh_cc_wait"><?php echo esc_html__( 'wait_for_update (ms)', 'nh-cookie-consent' ); ?></label></th>
 						<td>
 							<input type="number" min="0" max="5000" id="nh_cc_wait" name="<?php echo esc_attr( NH_CC_OPT ); ?>[wait_for_update]" value="<?php echo esc_attr( (string) (int) $s['wait_for_update'] ); ?>" />
@@ -189,12 +199,16 @@ final class NH_CC_Admin {
 			</form>
 
 			<hr />
-			<h2><?php echo esc_html__( 'GTM checklist', 'nh-cookie-consent' ); ?></h2>
+			<h2><?php echo esc_html__( 'GTM + Microsoft checklist', 'nh-cookie-consent' ); ?></h2>
 			<ol>
-				<li><?php echo esc_html__( 'In GTM, open Admin → Container Settings → Enable consent overview.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Require analytics_storage on GA4 tags; require ad_storage / ad_user_data / ad_personalization on Google Ads tags as needed.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Optional: trigger on custom event nh_consent_update if non-Google tags should wait for a choice.', 'nh-cookie-consent' ); ?></li>
-				<li><?php echo esc_html__( 'Deactivate Complianz (or any other CMP) so only one banner sets Consent Mode.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Settings above: Consent update via = GTM tag.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'GTM4WP → Consent mode: turn OFF “Google Consent Mode” (this plugin still sends the default command).', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'GTM Admin → Container Settings → Enable consent overview. Require analytics_storage on GA4; ad_storage / ad_user_data / ad_personalization on Ads tags.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Data Layer Variables (name = Data Layer Variable Name): nh_cm_ad_storage, nh_cm_ad_user_data, nh_cm_ad_personalization, nh_cm_analytics_storage, nh_cm_personalization_storage, nh_cm_functionality_storage, nh_cm_security_storage.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Trigger: Custom Event = nh_consent_update (remove Complianz triggers).', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Tag “Consent - Update” (Simo Ahava): Command = Update; enable Microsoft Consent Mode; map every consent field to the matching nh_cm_* variable (not hardcoded granted). Built-in consent checks: not required / no additional checks.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Preview: Accept → one Consent Update with granted signals; Reject → one update with ads/analytics denied. Variables on nh_consent_update must not be empty.', 'nh-cookie-consent' ); ?></li>
+				<li><?php echo esc_html__( 'Deactivate Complianz.', 'nh-cookie-consent' ); ?></li>
 			</ol>
 			<p><code>[nh_cookie_settings]</code> — <?php echo esc_html__( 'button that reopens preferences.', 'nh-cookie-consent' ); ?><br />
 			<code>[nh_cookie_table]</code> — <?php echo esc_html__( 'category declaration table for the privacy/cookie page.', 'nh-cookie-consent' ); ?></p>

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NH Cookie Consent
  * Description: Lightweight cookie banner with Google Consent Mode v2 defaults/updates and GTM-friendly dataLayer signals. Replaces Complianz for multi-site GTM setups.
- * Version: 1.0.2
+ * Version: 1.0.5
  * Author: Daiva Reinike
  * Text Domain: nh-cookie-consent
  * Domain Path: /languages
@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NH_CC_VERSION', '1.0.2' );
+define( 'NH_CC_VERSION', '1.0.5' );
 define( 'NH_CC_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NH_CC_URL', plugin_dir_url( __FILE__ ) );
 define( 'NH_CC_OPT', 'nh_cookie_consent_settings' );

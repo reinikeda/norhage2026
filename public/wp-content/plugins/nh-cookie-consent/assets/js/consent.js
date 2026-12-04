@@ -76,6 +76,36 @@
       secure;
   }
 
+  function consentDataLayerFields(cats, signals, source) {
+    return {
+      nh_consent: cats,
+      nh_consent_source: source || 'banner',
+      // Prefixed fields for GTM Data Layer Variables.
+      nh_cm_ad_storage: signals.ad_storage,
+      nh_cm_ad_user_data: signals.ad_user_data,
+      nh_cm_ad_personalization: signals.ad_personalization,
+      nh_cm_analytics_storage: signals.analytics_storage,
+      nh_cm_functionality_storage: signals.functionality_storage,
+      nh_cm_personalization_storage: signals.personalization_storage,
+      nh_cm_security_storage: signals.security_storage,
+      // Unprefixed aliases (Simo Ahava / common Consent Mode templates).
+      ad_storage: signals.ad_storage,
+      ad_user_data: signals.ad_user_data,
+      ad_personalization: signals.ad_personalization,
+      analytics_storage: signals.analytics_storage,
+      functionality_storage: signals.functionality_storage,
+      personalization_storage: signals.personalization_storage,
+      security_storage: signals.security_storage,
+    };
+  }
+
+  function pushConsentDataLayer(cats, signals, source) {
+    // Two-step push: set DLV values first, then fire the event.
+    // Same-push event+values often leaves GTM variables empty → Consent Update tag writes "denied".
+    window.dataLayer.push(consentDataLayerFields(cats, signals, source));
+    window.dataLayer.push({ event: 'nh_consent_update' });
+  }
+
   function applyConsent(cats, source) {
     cats = {
       necessary: 1,
@@ -85,7 +115,13 @@
     };
 
     var signals = signalsFromCategories(cats);
-    gtag('consent', 'update', signals);
+    var updateVia = cfg.updateVia === 'plugin' ? 'plugin' : 'gtm';
+
+    // Plugin mode updates Google here. GTM mode leaves update to the Consent - Update tag
+    // (Google + Microsoft Clarity/Bing) so there is only one Consent Update command.
+    if (updateVia === 'plugin') {
+      gtag('consent', 'update', signals);
+    }
 
     if (cfg.adsDataRedaction) {
       gtag('set', 'ads_data_redaction', signals.ad_storage === 'denied');
@@ -94,11 +130,7 @@
       gtag('set', 'url_passthrough', true);
     }
 
-    window.dataLayer.push({
-      event: 'nh_consent_update',
-      nh_consent: cats,
-      nh_consent_source: source || 'banner',
-    });
+    pushConsentDataLayer(cats, signals, source || 'banner');
 
     writeCookie(cats);
     cfg.hasChoice = true;
