@@ -2,7 +2,7 @@
 /**
  * Plugin Name: NHG Product Labels (harmonized)
  * Description: Compact, robust product labels for WooCommerce thumbnails and single products.
- * Version: 1.5.2
+ * Version: 1.5.3
  * Author: Your team
  * Text Domain: nhg-labels
  * Domain Path: /languages
@@ -306,23 +306,74 @@ class NHG_Product_Labels {
 	}
 
 	/**
+	 * Round a customer-facing save amount for the shop currency.
+	 *
+	 * NOK/SEK/DKK: whole units. EUR and others: 2 decimals.
+	 *
+	 * @param float $amount
+	 * @return float
+	 */
+	public function round_save_amount( $amount ) : float {
+		$amount = (float) $amount;
+		if ( $amount <= 0 ) {
+			return 0.0;
+		}
+		if ( function_exists( 'get_woocommerce_currency' )
+			&& function_exists( 'nh_ig_currency_is_whole' )
+			&& nh_ig_currency_is_whole( get_woocommerce_currency() )
+		) {
+			return (float) round( $amount, 0, PHP_ROUND_HALF_UP );
+		}
+		return (float) round( $amount, 2, PHP_ROUND_HALF_UP );
+	}
+
+	/**
+	 * Catalog/display amount for a stored product price (incl. tax when the shop shows it).
+	 *
+	 * @param WC_Product $product Product.
+	 * @param mixed      $price   Stored regular/sale price.
+	 * @return float
+	 */
+	public function display_catalog_amount( WC_Product $product, $price ) : float {
+		$price = (float) $price;
+		if ( $price <= 0 ) {
+			return 0.0;
+		}
+		if ( function_exists( 'wc_get_price_to_display' ) ) {
+			return (float) wc_get_price_to_display(
+				$product,
+				array(
+					'price' => $price,
+				)
+			);
+		}
+		return $price;
+	}
+
+	/**
 	 * Format a money amount for badge text (plain, no HTML).
 	 *
 	 * @param float $amount Amount in store currency.
 	 * @return string
 	 */
 	public function format_money_plain( $amount ) : string {
-		$amount = (float) $amount;
+		$amount = $this->round_save_amount( $amount );
 		if ( function_exists( 'wc_price' ) ) {
 			return html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' );
+		}
+		if ( function_exists( 'get_woocommerce_currency' )
+			&& function_exists( 'nh_ig_currency_is_whole' )
+			&& nh_ig_currency_is_whole( get_woocommerce_currency() )
+		) {
+			return number_format( $amount, 0, ',', ' ' );
 		}
 		return number_format( $amount, 2, ',', ' ' ) . ' €';
 	}
 
 	/**
-	 * Sale badge copy as euro savings (shown under the catalog image).
+	 * Sale badge copy as savings (shown under the catalog image).
 	 *
-	 * @param string $mode   exact|from|plain (from = variable max savings)
+	 * @param string $mode   exact|from|plain (from = variable minimum savings)
 	 * @param float  $amount Savings amount.
 	 * @return array{text:string,title:string}
 	 */
@@ -469,11 +520,11 @@ class NHG_Product_Labels {
 		$sale = $this->format_sale_badge( 'plain' );
 
 		if ( ! $product->is_type( 'variable' ) ) {
-			$regular = (float) $product->get_regular_price();
-			$sale_p  = (float) $product->get_sale_price();
+			$regular = $this->display_catalog_amount( $product, $product->get_regular_price() );
+			$sale_p  = $this->display_catalog_amount( $product, $product->get_sale_price() );
 
 			if ( $regular > 0 && $sale_p > 0 && $sale_p < $regular ) {
-				$save = $regular - $sale_p;
+				$save = $this->round_save_amount( $regular - $sale_p );
 				if ( $save > 0 ) {
 					$sale = $this->format_sale_badge( 'exact', $save );
 				}
@@ -491,7 +542,7 @@ class NHG_Product_Labels {
 				$sal = isset( $sale_prices[ $vid ] ) ? (float) $sale_prices[ $vid ] : 0.0;
 
 				if ( $reg > 0 && $sal > 0 && $sal < $reg ) {
-					$save = $reg - $sal;
+					$save = $this->round_save_amount( $reg - $sal );
 					if ( $save > 0 ) {
 						$variation_saves[] = $save;
 						$discounted_count++;
@@ -504,8 +555,9 @@ class NHG_Product_Labels {
 				$min = min( $variation_saves );
 				$all = ( $total_variations > 0 && $discounted_count === $total_variations );
 
+				// "Save from" = lowest savings across variations, not the largest.
 				if ( ! $all || $min !== $max ) {
-					$sale = $this->format_sale_badge( 'from', $max );
+					$sale = $this->format_sale_badge( 'from', $min );
 				} else {
 					$sale = $this->format_sale_badge( 'exact', $min );
 				}
@@ -775,7 +827,7 @@ class NHG_Product_Labels {
 		$sale = isset( $data['display_price'] ) ? (float) $data['display_price'] : 0.0;
 
 		if ( $reg > 0 && $sale > 0 && $sale < $reg ) {
-			$save = $reg - $sale;
+			$save = $this->round_save_amount( $reg - $sale );
 			if ( $save > 0 ) {
 				$badge                 = $this->format_sale_badge( 'exact', $save );
 				$data['nhg_save_html'] = $badge['text'];
