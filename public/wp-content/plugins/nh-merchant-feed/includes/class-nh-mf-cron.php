@@ -33,7 +33,7 @@ final class NH_MF_Cron {
 	 */
 	public static function schedule() {
 		$settings = NH_MF_Settings::get();
-		if ( empty( $settings['enabled'] ) ) {
+		if ( empty( $settings['enabled'] ) && empty( $settings['reviews_enabled'] ) ) {
 			return;
 		}
 		if ( wp_next_scheduled( NH_MF_CRON_HOOK ) ) {
@@ -60,7 +60,7 @@ final class NH_MF_Cron {
 	 */
 	public static function ensure_scheduled() {
 		$settings = NH_MF_Settings::get();
-		if ( empty( $settings['enabled'] ) ) {
+		if ( empty( $settings['enabled'] ) && empty( $settings['reviews_enabled'] ) ) {
 			self::unschedule();
 			return;
 		}
@@ -89,12 +89,14 @@ final class NH_MF_Cron {
 	 */
 	public static function run() {
 		$settings = NH_MF_Settings::get();
-		if ( empty( $settings['enabled'] ) ) {
-			return;
-		}
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return;
 		}
-		NH_MF_Builder::generate();
+		if ( ! empty( $settings['enabled'] ) ) {
+			NH_MF_Builder::generate();
+		}
+		if ( ! empty( $settings['reviews_enabled'] ) ) {
+			NH_MF_Reviews_Builder::generate();
+		}
 	}
 }
