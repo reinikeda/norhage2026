@@ -96,7 +96,10 @@ $prepared = nh_checkout_prepare_payment_gateway_copy(
 nh_svea_copy_assert( 'prepare overwrites svea description', $prepared['svea_checkout']->description === $expected );
 nh_svea_copy_assert( 'prepare sets svea continue button', $prepared['svea_checkout']->order_button_text === 'Continue to SVEA' );
 nh_svea_copy_assert( 'prepare leaves bacs description', $prepared['bacs']->description === 'Pay by bank transfer.' );
-nh_svea_copy_assert( 'prepare leaves bacs button empty', $prepared['bacs']->order_button_text === '' );
+nh_svea_copy_assert(
+	'prepare sets bacs button from action label',
+	$prepared['bacs']->order_button_text === 'Review order'
+);
 
 $blurb_gateway     = new stdClass();
 $blurb_gateway->id = 'svea_checkout';

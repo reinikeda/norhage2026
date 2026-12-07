@@ -18,10 +18,10 @@ function nh_checkout_newsletter_field_name() {
 
 /**
  * Session key for snippet gateways that never hit Place order.
- * Bumped to v2 so an older AJAX “missing field → no” stickiness is ignored.
+ * Bumped to v3 so a previous “default on” session does not stick after GDPR opt-in.
  */
 function nh_checkout_newsletter_session_key() {
-	return 'nh_newsletter_optin_v2';
+	return 'nh_newsletter_optin_v3';
 }
 
 /**
@@ -40,7 +40,7 @@ function nh_checkout_newsletter_value_is_on( $value ) {
 
 /**
  * Whether the shopper opted in (POST or WC session).
- * Defaults to checked until the shopper explicitly turns it off.
+ * Defaults to unchecked (GDPR — marketing consent must be affirmative).
  *
  * @return bool
  */
@@ -61,7 +61,7 @@ function nh_checkout_newsletter_is_checked() {
 		}
 	}
 
-	return true;
+	return false;
 }
 
 /**
@@ -128,8 +128,8 @@ function nh_checkout_render_newsletter_optin() {
 				<?php echo $checked ? 'checked="checked"' : ''; ?>
 			/>
 			<span class="nh-checkout-newsletter__copy">
-				<span class="nh-checkout-newsletter__text"><?php esc_html_e( 'Yes, email me offers and gardening tips', 'nh-theme' ); ?></span>
-				<span class="nh-checkout-newsletter__hint"><?php esc_html_e( 'Optional. Uses your order email — unsubscribe anytime.', 'nh-theme' ); ?></span>
+				<span class="nh-checkout-newsletter__text"><?php esc_html_e( 'Send me offers and gardening tips (optional)', 'nh-theme' ); ?></span>
+				<span class="nh-checkout-newsletter__hint"><?php esc_html_e( 'Uses your order email — unsubscribe anytime.', 'nh-theme' ); ?></span>
 			</span>
 		</label>
 	</section>
@@ -187,13 +187,10 @@ function nh_checkout_newsletter_maybe_subscribe( $order_id ) {
 		$opted_in = nh_checkout_newsletter_value_is_on( wp_unslash( $_POST[ $name ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 	} elseif ( function_exists( 'WC' ) && WC()->session ) {
 		$session = WC()->session->get( nh_checkout_newsletter_session_key() );
-		if ( null === $session || '' === $session ) {
-			$opted_in = true; // default on
-		} else {
-			$opted_in = ( 'yes' === $session );
-		}
+		// No affirmative opt-in recorded → do not subscribe.
+		$opted_in = ( 'yes' === $session );
 	} else {
-		$opted_in = true;
+		$opted_in = false;
 	}
 
 	$order->update_meta_data( '_nh_newsletter_optin', $opted_in ? 'yes' : 'no' );

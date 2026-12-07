@@ -113,8 +113,23 @@ if ( ! function_exists( 'get_option' ) ) {
 		return $default;
 	}
 }
+$GLOBALS['nhg_test_currency'] = 'EUR';
+if ( ! function_exists( 'get_woocommerce_currency' ) ) {
+	function get_woocommerce_currency() {
+		return isset( $GLOBALS['nhg_test_currency'] ) ? $GLOBALS['nhg_test_currency'] : 'EUR';
+	}
+}
+if ( ! function_exists( 'nh_ig_currency_is_whole' ) ) {
+	function nh_ig_currency_is_whole( $currency ) {
+		return in_array( strtoupper( (string) $currency ), array( 'NOK', 'SEK', 'DKK' ), true );
+	}
+}
 if ( ! function_exists( 'wc_price' ) ) {
 	function wc_price( $amount ) {
+		$currency = get_woocommerce_currency();
+		if ( nh_ig_currency_is_whole( $currency ) ) {
+			return number_format( (float) $amount, 0, ',', ' ' ) . '&nbsp;kr';
+		}
 		return number_format( (float) $amount, 2, ',', ' ' ) . '&nbsp;&euro;';
 	}
 }
@@ -260,6 +275,28 @@ $from = $plugin->format_sale_badge( 'from', 50.5 );
 nhg_assert( 'from sale badge uses Save from', 0 === strpos( $from['text'], 'Save from ' ) );
 $upto = $plugin->format_sale_badge( 'upto', 50.5 );
 nhg_assert( 'upto alias still maps to Save from', 0 === strpos( $upto['text'], 'Save from ' ) );
+
+$variable_sale = new class( 41 ) extends WC_Product {
+	protected $type    = 'variable';
+	protected $on_sale = true;
+	public function get_variation_prices( $for_display = false ) {
+		unset( $for_display );
+		return array(
+			'price'         => array( 1 => 90, 2 => 150, 3 => 140 ),
+			'regular_price' => array( 1 => 100, 2 => 200, 3 => 150 ),
+			'sale_price'    => array( 1 => 90, 2 => 150, 3 => 140 ),
+		);
+	}
+};
+$from_label = $plugin->build_sale_label( $variable_sale );
+nhg_assert( 'Save from uses the smallest variation saving', false !== strpos( $from_label['text'], '10,00' ) );
+nhg_assert( 'Save from does not use the largest variation saving', false === strpos( $from_label['text'], '50,00' ) );
+
+$GLOBALS['nhg_test_currency'] = 'NOK';
+nhg_assert( 'NOK save amount rounds to a whole krone', 24.0 === $plugin->round_save_amount( 23.60 ) );
+$nok_from = $plugin->format_sale_badge( 'from', 23.60 );
+nhg_assert( 'NOK Save from shows a whole amount', false !== strpos( $nok_from['text'], '24' ) && false === strpos( $nok_from['text'], '23,60' ) );
+$GLOBALS['nhg_test_currency'] = 'EUR';
 
 $sale_product = new class( 30 ) extends WC_Product {
 	protected $on_sale = true;

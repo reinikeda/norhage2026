@@ -59,10 +59,8 @@ msgstr "Pasirinkti"
 #: functions.php:376
 msgid "View product"
 msgstr "Žiūrėti prekę"
-
 msgid "Show more"
 msgstr "Rodyti daugiau"
-
 msgid "Show less"
 msgstr "Rodyti mažiau"
 
@@ -285,7 +283,6 @@ msgstr "Įjungti pjovimą pagal išmatavimus"
 #: inc/product-customize.php:551 inc/product-customize.php:593
 msgid "Cutting fee per sheet"
 msgstr "Pjovimo mokestis už lakštą"
-
 msgid "Cutting fee per metre"
 msgstr "Pjovimo mokestis už metrą"
 
@@ -538,16 +535,11 @@ msgctxt "Post Type General Name"
 msgid "Services"
 msgstr "Paslaugos"
 
-#: inc/services.php:25
-msgctxt "Post Type Singular Name"
+#: inc/services.php:27
 msgid "Service"
 msgstr "Paslauga"
 
 #: inc/services.php:26 inc/services.php:51
-msgid "Services"
-msgstr "Paslaugos"
-
-#: inc/services.php:27
 msgid "Add New Service"
 msgstr "Pridėti naują paslaugą"
 
@@ -1005,7 +997,6 @@ msgstr "Tarpinė suma"
 #: woocommerce/pdf/norhage/invoice.php:218
 msgid "Shipping"
 msgstr "Pristatymas"
-
 msgid "Shipment"
 msgstr "Pristatymas"
 
@@ -1036,25 +1027,18 @@ msgstr "Apsvarstykite alternatyvas"
 #: inc/meta-boxes.php:126
 msgid "Pay attention"
 msgstr "Atkreipkite dėmesį"
-
 msgid "We couldn't find that page"
 msgstr "Puslapis nerastas"
-
 msgid "We've recently updated our website and are doing everything we can to fix broken links — but sometimes a 404 still slips through. Feel free to browse our updated site."
 msgstr "Neseniai atnaujinome savo svetainę ir darome viską, kad sutvarkytume neveikiančias nuorodas, tačiau kartais 404 klaida vis tiek pasitaiko. Kviečiame toliau naršyti mūsų atnaujintoje svetainėje."
-
 msgid "Back to Homepage"
 msgstr "Į pradinį puslapį"
-
 msgid "This link is from our previous shop or is no longer available. Search for a product, or continue from a category below."
 msgstr "Ši nuoroda yra iš senosios parduotuvės arba jos nebėra. Ieškokite prekės arba tęskite iš kategorijos žemiau."
-
 msgid "Were you looking for these?"
 msgstr "Ar ieškojote šių prekių?"
-
 msgid "Popular products"
 msgstr "Populiarios prekės"
-
 msgid "Browse the shop"
 msgstr "Eiti į parduotuvę"
 
@@ -1723,52 +1707,36 @@ msgstr "Be stogo dangos elementų, siūlome lentynų sistemas šiltnamiams, auto
 #: inc/sample-order.php
 msgid "Order a sample"
 msgstr "Užsisakyti pavyzdį"
-
 msgid "Add sample"
 msgstr "Pridėti pavyzdį"
-
 msgid "The selected product could not be found."
 msgstr "Pasirinktas produktas nerastas."
-
 msgid "Sample ordering is not enabled for this product."
 msgstr "Šio produkto pavyzdžio užsakymas neįjungtas."
-
 msgid "Sample width, length, or price has not been configured."
 msgstr "Pavyzdžio plotis, ilgis arba kaina nesukonfigūruoti."
-
 msgid "The sample settings are not valid."
 msgstr "Pavyzdžio nustatymai netinkami."
-
 msgid "No purchasable variation was found for this product."
 msgstr "Neradama jokia galima įsigyti šio produkto variacija."
-
 msgid "WooCommerce rejected this sample item."
 msgstr "„WooCommerce“ atmetė šią pavyzdžio prekę."
-
 msgid "Sample added to cart."
 msgstr "Pavyzdys pridėtas į krepšelį."
-
 msgid "Cutting type"
 msgstr "Pjovimo tipas"
-
 msgid "Sample"
 msgstr "Pavyzdys"
-
 msgid "Dimensions"
 msgstr "Matmenys"
-
 msgid "Qty: 1"
 msgstr "Kiekis: 1"
-
 msgid "Adding..."
 msgstr "Pridedama..."
-
 msgid "Added"
 msgstr "Pridėta"
-
 msgid "Could not add sample to cart."
 msgstr "Nepavyko pridėti pavyzdžio į krepšelį."
-
 msgid "Could not connect to WooCommerce. Please try again."
 msgstr "Nepavyko prisijungti prie „WooCommerce“. Bandykite vėl."
 
@@ -1787,124 +1755,88 @@ msgstr "Turite nuolaidos kodą?"
 #: inc/checkout-ux.php
 msgid "I am ordering as"
 msgstr "Užsakau kaip"
-
 msgid "Private"
 msgstr "Privatus asmuo"
-
 msgid "Business"
 msgstr "Įmonė"
-
 msgid "Business name"
 msgstr "Įmonės pavadinimas"
-
 msgid "Registration number"
 msgstr "Įmonės kodas"
-
 msgid "Business details"
 msgstr "Įmonės duomenys"
-
 msgid "Contact"
 msgstr "Kontaktai"
-
 msgid "Address"
 msgstr "Adresas"
-
 msgid "Your details"
 msgstr "Jūsų duomenys"
-
 msgid "Please enter your business name."
 msgstr "Įveskite įmonės pavadinimą."
-
 msgid "Please enter your registration number."
 msgstr "Įveskite įmonės kodą."
-
 msgid "Please enter a phone number."
 msgstr "Įveskite telefono numerį."
-
 msgid "Order summary"
 msgstr "Užsakymo santrauka"
 
 #. translators: %s: formatted shipping price
 msgid "Shipping: %s"
 msgstr "Pristatymas: %s"
-
 msgid "Contact person"
 msgstr "Kontaktinis asmuo"
-
 msgid "Add a note (optional)"
 msgstr "Pridėti pastabą (neprivaloma)"
 
 #. translators: %s: company registration number
 msgid "Reg. no. %s"
 msgstr "Įm. k. %s"
-
 msgid "Customer type"
 msgstr "Kliento tipas"
-
 msgid "Apartment, suite, etc."
 msgstr "Butas, korpusas ir pan."
-
 msgid "Secure checkout"
 msgstr "Saugus atsiskaitymas"
-
 msgid "Other payment method"
 msgstr "Kitas mokėjimo būdas"
-
 msgid "Choose another payment method"
 msgstr "Pasirinkite kitą mokėjimo būdą"
-
 msgid "Continue to payment"
 msgstr "Tęsti mokėjimą"
-
 msgid "Back to details"
 msgstr "Grįžti prie duomenų"
-
 msgid "Choose how you want to pay"
 msgstr "Pasirinkite, kaip norite mokėti"
-
 msgid "Please choose a payment method."
 msgstr "Pasirinkite mokėjimo būdą."
 msgid "Please choose a bank or card in MakeCommerce."
 msgstr "Pasirinkite banką arba kortelę MakeCommerce."
-
-
 msgid "Please agree to the website terms and conditions to continue."
 msgstr "Sutikite su svetainės taisyklėmis ir sąlygomis, kad galėtumėte tęsti."
-
 msgid "Direct bank transfer"
 msgstr "Tiesioginis banko pavedimas"
-
 msgid "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account."
 msgstr "Sumokėkite tiesioginiu pavedimu į mūsų banko sąskaitą. Nurodykite užsakymo numerį. Siuntimą pradėsime, kai gausime mokėjimą."
-
 msgid "Place order"
 msgstr "Pateikti užsakymą"
-
 msgid "Payment"
 msgstr "Mokėjimas"
-
 msgid "Your order"
 msgstr "Jūsų užsakymas"
 
 #: inc/checkout-ux.php
 msgid "Please enter a first name."
 msgstr "Įveskite vardą."
-
 msgid "Please enter a last name."
 msgstr "Įveskite pavardę."
-
 msgid "Country calling code"
 msgstr "Šalies kodas"
-
 msgid "Contact email"
 msgstr "Kontaktinis el. paštas"
-
 msgid "Contact phone"
 msgstr "Kontaktinis telefonas"
-
 msgid "Please enter a valid contact email."
 msgstr "Įveskite teisingą kontaktinį el. paštą."
-
 msgid "Please enter a valid phone number."
 msgstr "Įveskite teisingą telefono numerį."
 
@@ -2126,76 +2058,52 @@ msgstr "Gausite pristatymo naujienas."
 #: inc/checkout-ux.php
 msgid "Continue shopping"
 msgstr "Tęsti apsipirkimą"
-
 msgid "Breadcrumbs"
 msgstr "Naršymo kelias"
-
 msgid "Key product features"
 msgstr "Pagrindinės produkto savybės"
-
 msgid "Please enter length (m)."
 msgstr "Įveskite ilgį (m)."
-
 msgid "Please enter a valid length in metres."
 msgstr "Įveskite tinkamą ilgį metrais."
-
 msgid "Minimum length is %s m."
 msgstr "Minimalus ilgis yra %s m."
-
 msgid "Maximum length is %s m."
 msgstr "Maksimalus ilgis yra %s m."
-
 msgid "Length must align to %1$s m steps starting at %2$s m."
 msgstr "Ilgis turi atitikti %1$s m žingsnius, pradedant nuo %2$s m."
-
 msgid "Cutting fee per unit"
 msgstr "Pjovimo mokestis už vienetą"
-
 msgid "View products by %s"
 msgstr "Peržiūrėti %s produktus"
-
 msgid "Bundle Box Name"
 msgstr "Rinkinio dėžutės pavadinimas"
-
 msgid "If set, this name will be used in the bundle box instead of the product title."
 msgstr "Jei nurodyta, šis pavadinimas bus naudojamas rinkinio dėžutėje vietoje produkto pavadinimo."
-
 msgid "Enable sample ordering"
 msgstr "Įjungti pavyzdžių užsakymą"
-
 msgid "Show \"Order a sample\" strip on the front end."
 msgstr "Rodyti „Užsakyti pavyzdį“ juostą parduotuvėje."
-
 msgid "Sample width (mm)"
 msgstr "Pavyzdžio plotis (mm)"
-
 msgid "Sample length (mm)"
 msgstr "Pavyzdžio ilgis (mm)"
-
 msgid "Sample price (€)"
 msgstr "Pavyzdžio kaina (€)"
-
 msgid "Logo"
 msgstr "Logotipas"
-
 msgid "Select Logo"
 msgstr "Pasirinkti logotipą"
-
 msgid "Use this logo"
 msgstr "Naudoti šį logotipą"
-
 msgid "Attached FAQ IDs"
 msgstr "Priskirti DUK ID"
-
 msgid "Available IDs:"
 msgstr "Galimi ID:"
-
 msgid "FAQ topics"
 msgstr "DUK temos"
-
 msgid "Product FAQ IDs"
 msgstr "Produkto DUK ID"
-
 msgid "Use comma-separated FAQ IDs. This is the same product meta field used by CSV imports."
 msgstr "Kableliais atskirti DUK ID. Tas pats produkto metafield kaip ir CSV importui."
 
@@ -2289,25 +2197,18 @@ msgstr "Šiame puslapyje"
 
 #~ msgid "Total weight"
 #~ msgstr "Bendras svoris"
-
 msgid "Product information"
 msgstr "Produkto informacija"
-
 msgid "Show %d more"
 msgstr "Rodyti dar %d"
-
 msgid "Bundle items"
 msgstr "Papildomi produktai"
-
 msgid "Bundle box name"
 msgstr "Pavadinimas rinkinio lange"
-
 msgid "You can also edit these extras in a product CSV. In Products → Export, include %s. One add-on per line: SKU; max=2; free=1; pa_width=10-mm. Attribute values can be the term slug or the visible name. Import replaces the whole list."
 msgstr "Šiuos priedus taip pat galite redaguoti produktų CSV. Skiltyje Produktai → Eksportuoti įtraukite %s. Vienas priedas eilutėje: SKU; max=2; free=1; pa_width=10-mm. Atributo reikšmė gali būti slug arba matomas pavadinimas. Importas pakeičia visą sąrašą."
-
 msgid "PDF downloads"
 msgstr "PDF atsisiuntimai"
-
 msgid "You can also edit these files in a product CSV. In Products → Export, include %s. One file per line: Label; https://example.com/file.pdf. Import replaces the whole list."
 msgstr "Šiuos failus taip pat galite redaguoti produktų CSV. Skiltyje Produktai → Eksportuoti įtraukite %s. Vienas failas eilutėje: Pavadinimas; https://example.com/file.pdf. Importas pakeičia visą sąrašą."
 
@@ -2321,19 +2222,51 @@ msgstr "Nuo:"
 #: inc/catalog-button.php
 msgid "Select"
 msgstr "Pasirinkti"
-
-msgid "Yes, email me offers and gardening tips"
-msgstr "Taip, siųskite man pasiūlymus ir sodo patarimus el. paštu"
-
-
+msgid "Send me offers and gardening tips (optional)"
+msgstr "Siųskite man pasiūlymus ir sodo patarimus (neprivaloma)"
 msgid "Newsletter subscribe failed: %s"
 msgstr "Naujienlaiškio prenumerata nepavyko: %s"
-
 msgid "Customer opted in to the newsletter (Sender.net)."
 msgstr "Klientas užsiprenumeravo naujienlaiškį (Sender.net)."
-
 msgid "Newsletter"
 msgstr "Naujienlaiškis"
-
-msgid "Optional. Uses your order email — unsubscribe anytime."
-msgstr "Neprivaloma. Naudojamas užsakymo el. paštas — galite atsisakyti bet kada."
+msgid "Uses your order email — unsubscribe anytime."
+msgstr "Naudoja jūsų užsakymo el. paštą — galite atsisakyti bet kada."
+msgid "Basket"
+msgstr "Krepšelis"
+msgid "Details & delivery"
+msgstr "Duomenys ir pristatymas"
+msgid "Checkout steps"
+msgstr "Atsiskaitymo žingsniai"
+msgid "Your basket (%d item)"
+msgid_plural "Your basket (%d items)"
+msgstr[0] "Jūsų krepšelis (%d prekė)"
+msgstr[1] "Jūsų krepšelis (%d prekės)"
+msgid "Your basket (%d items)"
+msgstr "Jūsų krepšelis (%d prekės)"
+msgid "Go to checkout"
+msgstr "Eiti į atsiskaitymą"
+msgid "Go to secure checkout"
+msgstr "Eiti į saugų atsiskaitymą"
+msgid "Total incl. VAT"
+msgstr "Suma su PVM"
+msgid "Estimate"
+msgstr "Įvertinti"
+msgid "Help:"
+msgstr "Pagalba:"
+msgid "Pay later"
+msgstr "Mokėti vėliau"
+msgid "Debit & Credit Cards"
+msgstr "Debeto ir kredito kortelės"
+msgid "Pay quickly with Apple Pay on this device."
+msgstr "Greitai mokėkite Apple Pay šiuo įrenginiu."
+msgid "Pay quickly with Google Pay on this device."
+msgstr "Greitai mokėkite Google Pay šiuo įrenginiu."
+msgid "Pay from your bank with Trustly."
+msgstr "Mokėkite iš savo banko su Trustly."
+msgid "Apple Pay"
+msgstr "Apple Pay"
+msgid "Google Pay"
+msgstr "Google Pay"
+msgid "Trustly"
+msgstr "Trustly"

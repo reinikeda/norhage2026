@@ -600,6 +600,70 @@ function nh_checkout_ux_init() {
 	add_filter( 'woocommerce_sco_create_order', 'nh_checkout_svea_create_order_identity' );
 	add_filter( 'kco_wc_api_request_args', 'nh_checkout_kustom_api_prefill', 20, 1 );
 	add_action( 'wp', 'nh_checkout_unhook_snippet_chrome', 30 );
+	add_filter( 'woocommerce_create_account_default_checked', '__return_false', 20 );
+	add_filter( 'default_checkout_billing_state', 'nh_checkout_empty_default_state', 20 );
+	add_filter( 'default_checkout_shipping_state', 'nh_checkout_empty_default_state', 20 );
+	add_action( 'wp_body_open', 'nh_checkout_render_minimal_header', 4 );
+	add_filter( 'body_class', 'nh_checkout_minimal_header_body_class', 30 );
+}
+
+/**
+ * Never seed checkout state from the shop base region (e.g. Hessen on .de).
+ *
+ * @param string $state Default state.
+ * @return string
+ */
+function nh_checkout_empty_default_state( $state ) {
+	unset( $state );
+	return '';
+}
+
+/**
+ * @param array $classes Body classes.
+ * @return array
+ */
+function nh_checkout_minimal_header_body_class( $classes ) {
+	if ( function_exists( 'is_checkout' ) && is_checkout() && ( ! function_exists( 'is_order_received_page' ) || ! is_order_received_page() ) ) {
+		$classes[] = 'nh-checkout-minimal-header';
+	}
+	return $classes;
+}
+
+/**
+ * Slim checkout chrome: logo, secure label, help phone — no shop menu.
+ */
+function nh_checkout_render_minimal_header() {
+	if ( ! function_exists( 'is_checkout' ) || ! is_checkout() ) {
+		return;
+	}
+	if ( function_exists( 'is_order_received_page' ) && is_order_received_page() ) {
+		return;
+	}
+
+	$phone_display = __( '+49 176 65 10 6609', 'nh-theme' );
+	$phone_href    = 'tel:' . preg_replace( '/[^\d+]/', '', __( '+4917665106609', 'nh-theme' ) );
+	$home          = home_url( '/' );
+	?>
+	<header class="nh-checkout-chrome" role="banner">
+		<a class="nh-checkout-chrome__logo" href="<?php echo esc_url( $home ); ?>">
+			<?php
+			if ( function_exists( 'the_custom_logo' ) && has_custom_logo() ) {
+				the_custom_logo();
+			} else {
+				echo '<span class="nh-checkout-chrome__wordmark">' . esc_html( get_bloginfo( 'name' ) ) . '</span>';
+			}
+			?>
+		</a>
+		<p class="nh-checkout-chrome__secure">
+			<span class="nh-checkout-chrome__lock" aria-hidden="true"></span>
+			<?php esc_html_e( 'Secure checkout', 'nh-theme' ); ?>
+		</p>
+		<a class="nh-checkout-chrome__help" href="<?php echo esc_url( $phone_href ); ?>">
+			<span class="nh-checkout-chrome__help-label"><?php esc_html_e( 'Help:', 'nh-theme' ); ?></span>
+			<?php echo esc_html( $phone_display ); ?>
+		</a>
+	</header>
+	<?php
 }
 
 /**
@@ -2664,15 +2728,11 @@ function nh_checkout_calling_codes() {
 /**
  * Unique calling-code options for the phone prefix select.
  *
- * Empty "+" is the default until the number (or the customer) sets a code.
- *
  * @return array<string,string> code => label
  */
 function nh_checkout_calling_code_options() {
-	$options = array(
-		'' => '+',
-	);
-	$codes = array_unique( array_values( nh_checkout_calling_codes() ) );
+	$options = array();
+	$codes   = array_unique( array_values( nh_checkout_calling_codes() ) );
 	sort( $codes, SORT_NUMERIC );
 	foreach ( $codes as $code ) {
 		$options[ $code ] = '+' . $code;
@@ -2987,7 +3047,20 @@ function nh_checkout_phone_field_html( $field, $key, $args, $value ) { // phpcs:
 	list( $split_code, $national ) = nh_checkout_parse_phone_input( (string) $value, $posted_code );
 
 	$selected = nh_checkout_sanitize_calling_code( $posted_code ? $posted_code : $split_code );
-	$display  = $national !== '' ? $national : (string) $value;
+	if ( $selected === '' ) {
+		$country  = '';
+		if ( function_exists( 'WC' ) && WC()->customer ) {
+			$country = (string) WC()->customer->get_billing_country();
+			if ( $country === '' ) {
+				$country = (string) WC()->customer->get_shipping_country();
+			}
+		}
+		$selected = nh_checkout_default_calling_code( $country );
+	}
+	$display = $national !== '' ? $national : '';
+	if ( $display === '' && (string) $value !== '' && $split_code === '' && ! preg_match( '/^\+/', (string) $value ) ) {
+		$display = (string) $value;
+	}
 
 	$input = $match[0];
 	if ( preg_match( '/\svalue="/', $input ) ) {
@@ -3106,6 +3179,20 @@ function nh_checkout_get_value( $value, $input ) {
 			}
 		}
 		return 'private';
+	}
+
+	// Do not pre-fill Bundesland / state from the shop base address.
+	if ( in_array( $input, array( 'billing_state', 'shipping_state' ), true ) && ! is_user_logged_in() ) {
+		if ( null === $value || '' === $value ) {
+			return '';
+		}
+		$base_state = function_exists( 'WC' ) && WC()->countries ? (string) WC()->countries->get_base_state() : '';
+		if ( $base_state !== '' && (string) $value === $base_state ) {
+			$posted = isset( $_POST[ $input ] ) ? wc_clean( wp_unslash( $_POST[ $input ] ) ) : null; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			if ( null === $posted || '' === $posted ) {
+				return '';
+			}
+		}
 	}
 
 	if ( $value !== null && $value !== '' ) {
@@ -3507,6 +3594,16 @@ function nh_checkout_gateway_kind( $gateway_id = '' ) {
 }
 
 /**
+ * Whether German purchase-law CTA wording must be used.
+ *
+ * @return bool
+ */
+function nh_checkout_requires_binding_order_cta() {
+	$locale = function_exists( 'get_locale' ) ? get_locale() : '';
+	return ( 'de_DE' === $locale || 'de_DE_formal' === $locale );
+}
+
+/**
  * Sticky / place-order label for a gateway.
  *
  * @param string $gateway_id Gateway id.
@@ -3516,6 +3613,11 @@ function nh_checkout_gateway_action_label( $gateway_id = '' ) {
 	$id = strtolower( (string) $gateway_id );
 	if ( $id === '' || $id === 'nh_none' ) {
 		return __( 'Review order', 'nh-theme' );
+	}
+
+	// German shops: final CTA must mean the customer is placing a binding paid order.
+	if ( nh_checkout_requires_binding_order_cta() ) {
+		return __( 'Place order', 'nh-theme' );
 	}
 
 	$kind  = nh_checkout_gateway_kind( $id );
@@ -3535,6 +3637,12 @@ function nh_checkout_gateway_action_label( $gateway_id = '' ) {
 	}
 	if ( 'makecommerce' === $kind ) {
 		return __( 'Pay via MakeCommerce', 'nh-theme' );
+	}
+	if ( 'bacs' === $kind ) {
+		$locale = function_exists( 'get_locale' ) ? get_locale() : '';
+		if ( 'da_DK' === $locale ) {
+			return __( 'Place order', 'nh-theme' );
+		}
 	}
 	if ( $total !== '' ) {
 		return sprintf(
@@ -3591,18 +3699,17 @@ function nh_checkout_prepare_payment_gateway_copy( $gateways ) {
 			continue;
 		}
 		$kind = nh_checkout_gateway_kind( is_string( $id ) ? $id : $gateway->id );
+		$gateway_id = is_string( $id ) ? $id : $gateway->id;
 		if ( 'svea' === $kind ) {
-			$gateway->description       = nh_checkout_svea_payment_copy();
-			$gateway->order_button_text = __( 'Continue to SVEA', 'nh-theme' );
-		} elseif ( 'kustom' === $kind ) {
-			$gateway->order_button_text = __( 'Continue to Kustom', 'nh-theme' );
-		} elseif ( 'paypal' === $kind ) {
-			$gateway->order_button_text = __( 'Continue to PayPal', 'nh-theme' );
-		} elseif ( 'makecommerce' === $kind ) {
-			$gateway->order_button_text = __( 'Pay via MakeCommerce', 'nh-theme' );
-		} else {
-			$gateway->order_button_text = nh_checkout_gateway_action_label( is_string( $id ) ? $id : $gateway->id );
+			$gateway->description = nh_checkout_svea_payment_copy();
 		}
+		if ( isset( $gateway->description ) && is_string( $gateway->description ) ) {
+			$gateway->description = nh_checkout_translate_gateway_text( $gateway->description );
+		}
+		if ( isset( $gateway->title ) && is_string( $gateway->title ) ) {
+			$gateway->title = nh_checkout_translate_gateway_text( $gateway->title );
+		}
+		$gateway->order_button_text = nh_checkout_gateway_action_label( $gateway_id );
 	}
 
 	return $gateways;
@@ -3626,6 +3733,13 @@ function nh_checkout_gateway_blurb( $gateway ) {
 		return __( 'You will continue in Kustom’s secure payment window.', 'nh-theme' );
 	}
 	if ( 'paypal' === $kind ) {
+		$id = strtolower( (string) $gateway->id );
+		if ( preg_match( '/apple.?pay/', $id ) ) {
+			return __( 'Pay quickly with Apple Pay on this device.', 'nh-theme' );
+		}
+		if ( preg_match( '/google.?pay|gpay/', $id ) ) {
+			return __( 'Pay quickly with Google Pay on this device.', 'nh-theme' );
+		}
 		return __( 'You will be taken to PayPal to log in and confirm the payment.', 'nh-theme' );
 	}
 	if ( 'bacs' === $kind ) {
@@ -3822,6 +3936,36 @@ function nh_checkout_translate_gateway_text( $text ) {
 	if ( $lookup === '' ) {
 		return $original;
 	}
+
+	// Hard overrides for mis-copied gateway settings (often English or wrong language).
+	$map = array(
+		'You will be taken to PayPal'                         => __( 'You will be taken to PayPal to log in and confirm the payment.', 'nh-theme' ),
+		'You will be taken to PayPal.'                        => __( 'You will be taken to PayPal to log in and confirm the payment.', 'nh-theme' ),
+		'Pay via PayPal.'                                     => __( 'You will be taken to PayPal to log in and confirm the payment.', 'nh-theme' ),
+		'Pay via PayPal'                                      => __( 'You will be taken to PayPal to log in and confirm the payment.', 'nh-theme' ),
+		'Debit & Credit Cards'                                => __( 'Debit & Credit Cards', 'nh-theme' ),
+		'Debit and Credit Cards'                              => __( 'Debit & Credit Cards', 'nh-theme' ),
+		'Später Bezahlen'                                     => __( 'Pay later', 'nh-theme' ),
+		'Pay later'                                           => __( 'Pay later', 'nh-theme' ),
+		'Apple Pay'                                           => __( 'Apple Pay', 'nh-theme' ),
+		'Google Pay'                                          => __( 'Google Pay', 'nh-theme' ),
+		'Trustly'                                             => __( 'Trustly', 'nh-theme' ),
+	);
+	if ( isset( $map[ $lookup ] ) ) {
+		return $map[ $lookup ];
+	}
+	if ( preg_match( '/taken to PayPal/i', $lookup ) && preg_match( '/apple|google|trustly|gpay/i', $lookup ) ) {
+		if ( preg_match( '/apple/i', $lookup ) ) {
+			return __( 'Pay quickly with Apple Pay on this device.', 'nh-theme' );
+		}
+		if ( preg_match( '/google|gpay/i', $lookup ) ) {
+			return __( 'Pay quickly with Google Pay on this device.', 'nh-theme' );
+		}
+		if ( preg_match( '/trustly/i', $lookup ) ) {
+			return __( 'Pay from your bank with Trustly.', 'nh-theme' );
+		}
+	}
+
 	foreach ( array( 'woocommerce', 'nh-theme' ) as $domain ) {
 		$translated = translate( $lookup, $domain ); // phpcs:ignore WordPress.WP.I18n.NonSingularStringLiteralText,WordPress.WP.I18n.NonSingularStringLiteralDomain
 		if ( is_string( $translated ) && $translated !== '' && $translated !== $lookup && trim( $original ) === $lookup ) {
@@ -4405,13 +4549,13 @@ function nh_checkout_ready_to_calc_shipping( $ready ) {
 }
 
 /**
- * Do not tell iframe customers that no shipping exists before a postcode is known.
+ * Do not show “no shipping options” before a destination postcode is known.
  *
  * @param string $html WooCommerce empty-shipping HTML.
  * @return string
  */
 function nh_checkout_snippet_no_shipping_html( $html ) {
-	if ( ! nh_checkout_is_snippet_gateway() || ! function_exists( 'WC' ) || ! WC()->customer ) {
+	if ( ! function_exists( 'WC' ) || ! WC()->customer ) {
 		return $html;
 	}
 

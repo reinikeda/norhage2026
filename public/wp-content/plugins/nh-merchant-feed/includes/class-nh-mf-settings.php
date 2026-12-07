@@ -15,6 +15,7 @@ final class NH_MF_Settings {
 	public static function defaults() {
 		return array(
 			'enabled'                   => 1,
+			'reviews_enabled'           => 1,
 			'cron_hour'                 => 2,
 			'include_out_of_stock'      => 0,
 			'include_variations'        => 1,
@@ -48,6 +49,7 @@ final class NH_MF_Settings {
 		}
 
 		$out['enabled']              = empty( $input['enabled'] ) ? 0 : 1;
+		$out['reviews_enabled']      = empty( $input['reviews_enabled'] ) ? 0 : 1;
 		$out['include_out_of_stock'] = empty( $input['include_out_of_stock'] ) ? 0 : 1;
 		$out['include_variations']   = empty( $input['include_variations'] ) ? 0 : 1;
 
@@ -124,5 +126,35 @@ final class NH_MF_Settings {
 	 */
 	public static function feed_public_url() {
 		return home_url( '/google-merchant-feed.xml' );
+	}
+
+	/**
+	 * Absolute path to the generated product-reviews XML.
+	 *
+	 * @return string
+	 */
+	public static function reviews_filepath() {
+		$uploads = wp_upload_dir();
+		$dir     = trailingslashit( $uploads['basedir'] ) . 'nh-merchant-feed';
+		return $dir . '/google-product-reviews.xml';
+	}
+
+	/**
+	 * Public uploads URL for the reviews feed (fallback).
+	 *
+	 * @return string
+	 */
+	public static function reviews_file_url() {
+		$uploads = wp_upload_dir();
+		return trailingslashit( $uploads['baseurl'] ) . 'nh-merchant-feed/google-product-reviews.xml';
+	}
+
+	/**
+	 * Pretty reviews feed URL for Merchant Center product ratings.
+	 *
+	 * @return string
+	 */
+	public static function reviews_public_url() {
+		return home_url( '/google-product-reviews-feed.xml' );
 	}
 }

@@ -155,6 +155,7 @@
     });
 
     orderBillingFields();
+    enhanceOptionalRows();
     forcePairClasses();
     syncPairedAddressRows();
   }
@@ -1262,39 +1263,19 @@
     restoreTermsCheckbox();
     var wrap = termsWrapper();
     var box = termsCheckbox();
-    var iframe = document.getElementById('nh-checkout-iframe');
     var gate = document.getElementById('nh-checkout-terms-gate');
+
+    // Never overlay Svea/Kustom — their own Private/Business tabs must stay usable.
+    // Shop terms live under the iframe; keep validation without a covering gate.
+    if (gate) {
+      gate.remove();
+    }
 
     if (wrap) {
       wrap.classList.add('nh-checkout-terms');
       if (box) {
         ensureTermsErrorEl(wrap);
       }
-    }
-
-    var needGate = snippetReady() && iframeMarkupPresent() && box && !box.checked;
-    if (!needGate) {
-      if (gate) {
-        gate.remove();
-      }
-      return;
-    }
-    if (!iframe) {
-      return;
-    }
-    if (!gate) {
-      gate = document.createElement('button');
-      gate.type = 'button';
-      gate.id = 'nh-checkout-terms-gate';
-      gate.className = 'nh-checkout-terms-gate';
-      gate.textContent = i18n.termsRequired || 'Please agree to the website terms and conditions to continue.';
-      gate.addEventListener('click', function (e) {
-        e.preventDefault();
-        markTermsError();
-      });
-      iframe.appendChild(gate);
-    } else if (!gate.textContent) {
-      gate.textContent = i18n.termsRequired || 'Please agree to the website terms and conditions to continue.';
     }
   }
 
@@ -1319,28 +1300,22 @@
     });
 
     $('form.checkout').on('checkout_place_order.nhTerms', function () {
+      // Snippet gateways (Svea/Kustom) own terms inside the iframe.
+      if (snippetReady() || iframeMarkupPresent()) {
+        return true;
+      }
       return enforceTermsOrHighlight();
     });
 
     document.addEventListener('click', function (e) {
       var btn = e.target && e.target.closest ? e.target.closest('#place_order') : null;
-      if (!btn || termsAgreed()) {
+      if (!btn || termsAgreed() || snippetReady() || iframeMarkupPresent()) {
         return;
       }
       e.preventDefault();
       e.stopPropagation();
       markTermsError();
     }, true);
-
-    $(document).on('ajaxComplete.nhTerms', function (e, xhr, settings) {
-      var url = settings && settings.url ? String(settings.url) : '';
-      if (!/sco_checkout_order/i.test(url)) {
-        return;
-      }
-      if (!termsAgreed()) {
-        markTermsError();
-      }
-    });
 
     syncTermsGate();
   }
@@ -2113,44 +2088,65 @@
     placeShippingExtras($mount);
   }
 
+  function placeOptionalToggle($row, $btn) {
+    if (!$row.length || !$btn || !$btn.length) {
+      return;
+    }
+    // Keep the toggle glued to its field — orderBillingFields() re-appends
+    // rows and would otherwise leave the button stranded above the names.
+    $btn.insertBefore($row);
+  }
+
   function enhanceOptionalRows() {
     function bindOptional($row, labelKey, fallback) {
-      if (!$row.length || $row.data('nhOptional')) {
+      if (!$row.length) {
         return;
       }
-      $row.data('nhOptional', true);
       if ($.trim($row.find('input, textarea').val() || '') !== '') {
+        $row.removeClass('nh-checkout-field--hidden');
+        $row.prev('button.nh-optional-toggle').remove();
         return;
       }
-      var $btn = $('<button type="button" class="nh-optional-toggle"></button>');
-      $btn.text(i18n[labelKey] || fallback);
-      $row.addClass('nh-checkout-field--hidden');
-      $btn.insertBefore($row);
-      $btn.on('click', function () {
-        $row.removeClass('nh-checkout-field--hidden');
-        $btn.remove();
-        $row.find('input, textarea').trigger('focus');
-      });
+      var $btn = $row.data('nhOptionalBtn');
+      if (!$btn || !$btn.length) {
+        $btn = $('<button type="button" class="nh-optional-toggle"></button>');
+        $btn.text(i18n[labelKey] || fallback);
+        $row.data('nhOptionalBtn', $btn);
+        $row.data('nhOptional', true);
+        $row.addClass('nh-checkout-field--hidden');
+        $btn.on('click', function () {
+          $row.removeClass('nh-checkout-field--hidden');
+          $btn.remove();
+          $row.removeData('nhOptionalBtn');
+          $row.find('input, textarea').trigger('focus');
+        });
+      }
+      placeOptionalToggle($row, $btn);
     }
     bindOptional($('#billing_address_2_field'), 'address2Label', 'Add apartment, suite, etc.');
     if (selectedType() === 'business') {
       var $email = $('#billing_contact_email_field');
       var $phone = $('#billing_contact_phone_field');
       var extraFilled = $.trim($email.find('input').val() || '') !== '' || $.trim($phone.find('input').val() || '') !== '';
-      if (!extraFilled && $email.length && !$email.data('nhOptional')) {
-        $email.data('nhOptional', true);
-        $phone.data('nhOptional', true);
-        var $btn = $('<button type="button" class="nh-optional-toggle"></button>');
-        $btn.text(i18n.contactExtra || 'Add contact person');
-        $email.addClass('nh-checkout-field--hidden');
-        $phone.addClass('nh-checkout-field--hidden');
-        $btn.insertBefore($email);
-        $btn.on('click', function () {
-          $email.removeClass('nh-checkout-field--hidden');
-          $phone.removeClass('nh-checkout-field--hidden');
-          $btn.remove();
-          $email.find('input').trigger('focus');
-        });
+      if (!extraFilled && $email.length) {
+        var $btn = $email.data('nhOptionalBtn');
+        if (!$btn || !$btn.length) {
+          $btn = $('<button type="button" class="nh-optional-toggle"></button>');
+          $btn.text(i18n.contactExtra || 'Add contact person');
+          $email.data('nhOptionalBtn', $btn);
+          $email.data('nhOptional', true);
+          $phone.data('nhOptional', true);
+          $email.addClass('nh-checkout-field--hidden');
+          $phone.addClass('nh-checkout-field--hidden');
+          $btn.on('click', function () {
+            $email.removeClass('nh-checkout-field--hidden');
+            $phone.removeClass('nh-checkout-field--hidden');
+            $btn.remove();
+            $email.removeData('nhOptionalBtn');
+            $email.find('input').trigger('focus');
+          });
+        }
+        placeOptionalToggle($email, $btn);
       }
     }
   }
@@ -2203,9 +2199,6 @@
       scrollToPaymentFocus('payment');
       return false;
     }
-    if (!enforceTermsOrHighlight()) {
-      return false;
-    }
     var kind = paymentKind();
     if (kind === 'svea') {
       showCheckoutStatus(i18n.sveaPreparing, i18n.sveaPreparingText, 'svea');
@@ -2252,12 +2245,12 @@
       $('body').addClass('nh-checkout--need-mc-method');
       return;
     }
-    if (!enforceTermsOrHighlight()) {
-      return;
-    }
     var kind = paymentKind();
     if ((kind === 'svea' || kind === 'kustom') && !iframeMarkupPresent()) {
       continueToSnippet();
+      return;
+    }
+    if (kind !== 'svea' && kind !== 'kustom' && !enforceTermsOrHighlight()) {
       return;
     }
     if ((kind === 'svea' || kind === 'kustom') && iframeMarkupPresent()) {
@@ -2984,6 +2977,7 @@
   $(document.body).on('country_to_state_changing country_to_state_changed', function () {
     window.setTimeout(function () {
       orderBillingFields();
+      enhanceOptionalRows();
       forcePairClasses();
       syncPairedAddressRows();
       lockSummaryLayout();
