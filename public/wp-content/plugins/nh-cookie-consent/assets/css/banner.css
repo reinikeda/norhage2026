@@ -274,7 +274,7 @@ html.nh-cc-open {
   body.has-nh-sticky-atc .nh-cc-reopen,
   body.woocommerce-cart.nh-cart-ux .nh-cc-reopen {
     bottom: calc(
-      96px + 44px + 12px + env(safe-area-inset-bottom, 0px)
+      96px + 52px + env(safe-area-inset-bottom, 0px)
     );
   }
 }
@@ -282,8 +282,14 @@ html.nh-cc-open {
 @media (max-width: 959px) {
   body.woocommerce-checkout.nh-checkout-form:not(.nh-checkout--snippet) .nh-cc-reopen {
     bottom: calc(
-      108px + 44px + 12px + env(safe-area-inset-bottom, 0px)
+      108px + 52px + env(safe-area-inset-bottom, 0px)
     );
+  }
+
+  body.woocommerce-cart.nh-cart-ux .nh-cc-reopen {
+    /* Sit clearly above the sticky total bar, not over the amount. */
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    z-index: 45;
   }
 }
 

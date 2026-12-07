@@ -1052,17 +1052,18 @@ body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods {
   list-style: none;
   margin: 0 0 1rem;
   padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   gap: 10px;
   border: 0;
   background: transparent;
 }
 
-@media (min-width: 560px) {
-  body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods {
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  }
+/* Woo clearfix ::before/::after must not take a grid/flex slot. */
+body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods::before,
+body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods::after {
+  content: none !important;
+  display: none !important;
 }
 
 body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods > li.wc_payment_method {
@@ -1142,12 +1143,17 @@ body.woocommerce-checkout.nh-checkout-form .nh-pay-card__title {
 }
 
 body.woocommerce-checkout.nh-checkout-form .nh-pay-card__blurb {
-  display: block;
+  display: none;
   margin-top: 0.2rem;
   color: var(--ui-muted, #8e8c89);
   font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.35;
+}
+
+body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods > li.wc_payment_method.is-selected .nh-pay-card__blurb,
+body.woocommerce-checkout.nh-checkout-form ul.wc_payment_methods > li.wc_payment_method:has(> input:checked) .nh-pay-card__blurb {
+  display: block;
 }
 
 body.woocommerce-checkout.nh-checkout-form .nh-pay-card__icon:empty {
@@ -1536,6 +1542,7 @@ body.woocommerce-checkout.nh-checkout-form .nh-checkout-secure::before {
 
 body.woocommerce-checkout.nh-checkout-form .nh-optional-toggle {
   display: flex;
+  grid-column: 1 / -1;
   width: 100%;
   min-height: 44px;
   margin: 0 0 0.35rem;
@@ -1962,6 +1969,158 @@ body.woocommerce-checkout.nh-checkout-form.nh-checkout--need-mc-method .makecomm
 body.woocommerce-checkout.nh-checkout-form.nh-checkout--need-mc-method .makecommerce_payment_option {
   outline: 2px solid #b42318;
   outline-offset: 2px;
+}
+
+/* MakeCommerce bank logos: full-width wrap instead of a tall narrow card. */
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce-banklink-picker,
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce_payment_methods,
+body.woocommerce-checkout.nh-checkout-form .payment_box .mc-banklinks,
+body.woocommerce-checkout.nh-checkout-form .payment_box [class*="banklink"] {
+  display: flex !important;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  max-width: 100%;
+}
+
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce-banklink-picker,
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce_payment_option,
+body.woocommerce-checkout.nh-checkout-form .payment_box [class*="banklink"] label,
+body.woocommerce-checkout.nh-checkout-form .payment_box [class*="banklink"] > * {
+  flex: 1 1 96px;
+  max-width: 140px;
+  min-width: 72px;
+  box-sizing: border-box;
+}
+
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce-banklink-picker img,
+body.woocommerce-checkout.nh-checkout-form .payment_box .makecommerce_payment_option img,
+body.woocommerce-checkout.nh-checkout-form .payment_box [class*="banklink"] img {
+  max-width: 100%;
+  height: auto;
+  max-height: 36px;
+  object-fit: contain;
+}
+
+/* Hide the stray “Create an account?” checkbox above terms (esp. .fi). */
+body.woocommerce-checkout.nh-checkout-form .woocommerce-account-fields,
+body.woocommerce-checkout.nh-checkout-form .create-account {
+  display: none !important;
+}
+
+/* Terms checkbox must stay visible (never zero-size from theme overrides). */
+body.woocommerce-checkout.nh-checkout-form .woocommerce-terms-and-conditions-wrapper .woocommerce-form__input-checkbox,
+body.woocommerce-checkout.nh-checkout-form #terms,
+body.woocommerce-checkout.nh-checkout-form input[name="terms"] {
+  position: static !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
+  opacity: 1 !important;
+  clip: auto !important;
+  appearance: auto !important;
+  -webkit-appearance: checkbox !important;
+}
+
+/* Minimal checkout header chrome */
+body.nh-checkout-minimal-header .nhhb-header-main,
+body.nh-checkout-minimal-header .nhhb-utility-wrap,
+body.nh-checkout-minimal-header .running-ticker,
+body.nh-checkout-minimal-header .ast-above-header-bar,
+body.nh-checkout-minimal-header .main-header-bar,
+body.nh-checkout-minimal-header .ast-mobile-header-wrap {
+  display: none !important;
+}
+
+.nh-checkout-chrome {
+  display: none;
+}
+
+body.nh-checkout-minimal-header .nh-checkout-chrome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 16px;
+  background: var(--nh-forest, #1e3932);
+  color: #fff;
+  box-sizing: border-box;
+}
+
+.nh-checkout-chrome__logo {
+  display: inline-flex;
+  align-items: center;
+  color: #c3e8c6;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.nh-checkout-chrome__logo img,
+.nh-checkout-chrome__logo .custom-logo {
+  display: block;
+  max-height: 28px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+
+.nh-checkout-chrome__secure {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.nh-checkout-chrome__lock {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 3px;
+  position: relative;
+}
+
+.nh-checkout-chrome__lock::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: -7px;
+  height: 8px;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+}
+
+.nh-checkout-chrome__help {
+  color: #e8f6ee;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.nh-checkout-chrome__help:hover,
+.nh-checkout-chrome__help:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 719px) {
+  .nh-checkout-chrome__help-label {
+    display: none;
+  }
+
+  .nh-checkout-chrome__secure {
+    font-size: 0.8rem;
+  }
 }
 
 body.woocommerce-order-received .nh-thankyou-paid,

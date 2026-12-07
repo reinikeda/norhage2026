@@ -87,13 +87,8 @@ $item_count     = function_exists( 'nh_checkout_cart_item_count' ) ? nh_checkout
 				<?php
 				$gateway_count = function_exists( 'nh_checkout_available_gateway_count' ) ? nh_checkout_available_gateway_count() : 0;
 				if ( $snippet_ready ) :
-					echo '<div class="nh-checkout-terms-block">';
-					if ( function_exists( 'nh_checkout_render_terms' ) ) {
-						nh_checkout_render_terms();
-					} elseif ( function_exists( 'wc_get_template' ) ) {
-						wc_get_template( 'checkout/terms.php' );
-					}
-					echo '</div>';
+					// Newsletter above the embedded form. Svea/Kustom collect their own
+					// terms inside the iframe — do not show a second shop checkbox/gate.
 					if ( function_exists( 'nh_checkout_render_newsletter_optin_for_snippet' ) ) {
 						nh_checkout_render_newsletter_optin_for_snippet();
 					}
