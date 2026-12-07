@@ -30,9 +30,11 @@ $blurb = function_exists( 'nh_checkout_gateway_blurb' ) ? nh_checkout_gateway_bl
 	<?php if ( $gateway->has_fields() || $gateway->get_description() ) : ?>
 		<div class="payment_box payment_method_<?php echo esc_attr( $gateway->id ); ?>" <?php if ( ! $gateway->chosen ) : ?>style="display:none;"<?php endif; ?>>
 			<?php
-			if ( 'svea' === $kind && $blurb !== '' ) {
+			// Svea/Kustom snippets mount in #nh-checkout-iframe — do not call
+			// payment_fields() here or a second (often empty) snippet fights the iframe.
+			if ( ( 'svea' === $kind || 'kustom' === $kind ) && $blurb !== '' ) {
 				echo wpautop( esc_html( $blurb ) );
-			} else {
+			} elseif ( 'svea' !== $kind && 'kustom' !== $kind ) {
 				$gateway->payment_fields();
 			}
 			?>
