@@ -95,6 +95,19 @@ nh_iframe_first_assert( 'svea-first shop defaults to svea', nh_checkout_first_ga
 
 $bacs_only = array( 'bacs' => $bacs );
 nh_iframe_first_assert( 'bacs-only shop defaults to bacs', nh_checkout_first_gateway_id( $bacs_only ) === 'bacs' );
+
+$paypal = new stdClass();
+$eu_like = array(
+	'ppcp-axo-gateway' => $paypal,
+	'kco'              => $kco,
+	'ppcp-gateway'     => $paypal,
+	'bacs'             => $bacs,
+);
+nh_iframe_first_assert( 'eu-like list first gateway is Fastlane', nh_checkout_first_gateway_id( $eu_like ) === 'ppcp-axo-gateway' );
+nh_iframe_first_assert( 'eu-like preferred default is Kustom', nh_checkout_preferred_default_gateway_id( $eu_like ) === 'kco' );
+nh_iframe_first_assert( 'preferred default falls back to first when no snippet', nh_checkout_preferred_default_gateway_id( $bacs_only ) === 'bacs' );
+nh_iframe_first_assert( 'Fastlane is treated as auto PayPal default', nh_checkout_is_auto_paypal_default( 'ppcp-axo-gateway', 'kco' ) );
+nh_iframe_first_assert( 'regular PayPal is not auto-replaced', ! nh_checkout_is_auto_paypal_default( 'ppcp-gateway', 'kco' ) );
 nh_iframe_first_assert( 'terms helper is registered', function_exists( 'nh_checkout_render_terms' ) );
 nh_iframe_first_assert( 'terms restore helper is registered', function_exists( 'nh_checkout_restore_woo_terms_hooks' ) );
 

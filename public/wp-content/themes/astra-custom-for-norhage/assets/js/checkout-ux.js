@@ -33,7 +33,13 @@
 
   function iframeMarkupPresent() {
     var wrap = document.getElementById('nh-checkout-iframe');
-    return !!(wrap && wrap.children && wrap.children.length);
+    if (!wrap) {
+      return false;
+    }
+    // Real Svea/Kustom markup — ignore the lone "Loading…" status paragraph.
+    return !!wrap.querySelector(
+      '#kco-wrapper, #kco-iframe, #klarna-checkout-container, #svea-checkout-iframe-container, #svea-checkout, #svea_checkout_iframe, iframe[src*="kustom."], iframe[src*="klarna"], iframe[src*="svea"]'
+    );
   }
 
   function selectedType() {
@@ -764,11 +770,16 @@
     '.woocommerce-additional-fields'
   ].join(',');
 
+  // True when PHP rendered the snippet checkout shell (iframe slot on first paint).
+  // Do not flip visual snippet mode merely because the customer clicked Kustom —
+  // that hid the payment card before #nh-checkout-iframe existed (broken .eu UX).
+  var serverSnippetCheckout = !!i18n.snippetCheckout;
+
   function isSnippetMode() {
-    if (iframeMarkupPresent()) {
+    if (iframeMarkupPresent() || snippetCheckoutPresent()) {
       return true;
     }
-    return snippetReady() && (paymentIdIsSnippet(chosenPaymentId()) || snippetCheckoutPresent());
+    return serverSnippetCheckout && snippetReady() && paymentIdIsSnippet(chosenPaymentId());
   }
 
   function syncSnippetCheckout() {
