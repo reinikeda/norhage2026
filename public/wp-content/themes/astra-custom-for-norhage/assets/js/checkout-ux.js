@@ -776,10 +776,25 @@
   var serverSnippetCheckout = !!i18n.snippetCheckout;
 
   function isSnippetMode() {
+    var id = chosenPaymentId();
+    // Customer picked PayPal/BACS/etc. — show classic form even if the old
+    // Kustom iframe node is still in the DOM waiting to be removed/reloaded.
+    if (id && !paymentIdIsSnippet(id)) {
+      return false;
+    }
     if (iframeMarkupPresent() || snippetCheckoutPresent()) {
       return true;
     }
-    return serverSnippetCheckout && snippetReady() && paymentIdIsSnippet(chosenPaymentId());
+    return serverSnippetCheckout && snippetReady() && paymentIdIsSnippet(id);
+  }
+
+  function teardownSnippetIframe() {
+    var wrap = document.getElementById('nh-checkout-iframe');
+    if (wrap && wrap.parentNode) {
+      wrap.parentNode.removeChild(wrap);
+    }
+    serverSnippetCheckout = false;
+    setSnippetReady(false);
   }
 
   function syncSnippetCheckout() {
@@ -799,7 +814,7 @@
       on && (/kco|kustom|klarna/.test(method) || i18n.chosenPayment === 'kco')
     );
 
-    if (iframeMarkupPresent()) {
+    if (on && iframeMarkupPresent()) {
       $('#nh-checkout-iframe').show();
     } else {
       $('#nh-checkout-iframe').toggle(false);
@@ -2223,21 +2238,28 @@
   }
 
   function leaveSnippetIfNeeded(id) {
-    if (!(snippetCheckoutPresent() || iframeMarkupPresent() || snippetReady())) {
-      return;
-    }
     if (paymentIdIsSnippet(id)) {
       return;
     }
+    if (!(snippetCheckoutPresent() || iframeMarkupPresent() || snippetReady() || serverSnippetCheckout)) {
+      return;
+    }
     showCheckoutStatus(i18n.processingTitle, i18n.processingText, 'processing');
-    setSnippetReady(false);
     allowSnippetGatewayReload = false;
+    teardownSnippetIframe();
+    syncSnippetCheckout();
+    // Persist the non-snippet method, then reload into classic checkout.
+    // Do not reload before update_checkout finishes or session still has kco.
+    window.clearTimeout(backReloadTimer);
+    $(document.body).off('updated_checkout.nhLeaveIframe');
     $(document.body).one('updated_checkout.nhLeaveIframe', function () {
+      window.clearTimeout(backReloadTimer);
       window.location.reload();
     });
-    window.setTimeout(function () {
+    $(document.body).trigger('update_checkout');
+    backReloadTimer = window.setTimeout(function () {
       window.location.reload();
-    }, 1600);
+    }, 4000);
   }
 
   function runFinalAction() {
@@ -2347,8 +2369,11 @@
         reloadForSnippetGateway();
         return;
       }
+      if (!paymentIdIsSnippet(id) && (iframeMarkupPresent() || snippetCheckoutPresent() || serverSnippetCheckout || snippetReady())) {
+        leaveSnippetIfNeeded(id);
+        return;
+      }
       $(document.body).trigger('update_checkout');
-      leaveSnippetIfNeeded(id);
     });
 
     document.addEventListener('submit', function (e) {

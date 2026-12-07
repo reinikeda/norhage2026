@@ -158,6 +158,46 @@ nh_iframe_first_assert( 'kustom zip listens to klarna change', strpos( $js, 'cha
 nh_iframe_first_assert( 'kustom zip suspends the iframe before the order patch', strpos( $js, 'api.suspend({ autoResume: { enabled: false } })' ) !== false );
 nh_iframe_first_assert( 'kustom zip resumes the iframe after the order patch', strpos( $js, 'api.resume()' ) !== false );
 nh_iframe_first_assert( 'svea zip still refreshes the svea snippet', strpos( $js, "trigger('sco_refresh_data')" ) !== false );
+nh_iframe_first_assert( 'leaving kustom tears down the iframe before reload', strpos( $js, 'function teardownSnippetIframe' ) !== false );
+nh_iframe_first_assert( 'snippet mode exits when a non-snippet method is chosen', strpos( $js, 'if (id && !paymentIdIsSnippet(id))' ) !== false );
+
+// Turning Kustom OFF must clear snippet_ready (not force it back on).
+$_POST['kco'] = 'false';
+$fake_session = new class {
+	public $data = array( 'nh_checkout_snippet_ready' => '1', 'kco_wc_order_id' => 'abc' );
+	public function set( $k, $v ) { $this->data[ $k ] = $v; }
+	public function get( $k, $default = null ) { return array_key_exists( $k, $this->data ) ? $this->data[ $k ] : $default; }
+	public function __unset( $k ) { unset( $this->data[ $k ] ); }
+};
+if ( ! class_exists( 'NH_MF_Fake_WC_Leave', false ) ) {
+	class NH_MF_Fake_WC_Leave {
+		public $session;
+		public function __construct( $session ) { $this->session = $session; }
+	}
+}
+$GLOBALS['nh_iframe_fake_wc'] = new NH_MF_Fake_WC_Leave( $fake_session );
+if ( ! function_exists( 'WC' ) ) {
+	function WC() {
+		return $GLOBALS['nh_iframe_fake_wc'];
+	}
+} else {
+	// WC() already stubbed by another test include — reuse session injection via filter-less assign when possible.
+	$existing = WC();
+	if ( is_object( $existing ) && isset( $existing->session ) ) {
+		$existing->session = $fake_session;
+		$GLOBALS['nh_iframe_fake_wc'] = $existing;
+	}
+}
+nh_checkout_keep_payment_step_on_snippet_ajax();
+nh_iframe_first_assert( 'turning kustom off clears snippet_ready', (string) $fake_session->get( 'nh_checkout_snippet_ready' ) === '' );
+nh_iframe_first_assert( 'turning kustom off drops kco order id', ! isset( $fake_session->data['kco_wc_order_id'] ) );
+unset( $_POST['kco'] );
+
+$_POST['kco'] = 'true';
+$fake_session->data['nh_checkout_snippet_ready'] = '';
+nh_checkout_keep_payment_step_on_snippet_ajax();
+nh_iframe_first_assert( 'turning kustom on sets snippet_ready', (string) $fake_session->get( 'nh_checkout_snippet_ready' ) === '1' );
+unset( $_POST['kco'] );
 
 if ( $failures > 0 ) {
 	exit( 1 );
