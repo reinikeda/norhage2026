@@ -437,6 +437,34 @@ function nh_checkout_first_gateway_id( $gateways = null ) {
 }
 
 /**
+ * Default gateway for a fresh checkout visit.
+ *
+ * Prefer Kustom/Svea when available so the iframe can mount on first paint.
+ * PayPal Fastlane (ppcp-axo) often sorts itself first on .eu and would otherwise
+ * leave the page in classic payment-list mode with no Kustom iframe.
+ *
+ * @param array<string, WC_Payment_Gateway>|null $gateways Optional prefetched list.
+ * @return string
+ */
+function nh_checkout_preferred_default_gateway_id( $gateways = null ) {
+	if ( ! is_array( $gateways ) ) {
+		if ( ! function_exists( 'WC' ) || ! WC()->payment_gateways() ) {
+			return '';
+		}
+		$gateways = WC()->payment_gateways()->get_available_payment_gateways();
+	}
+	if ( ! is_array( $gateways ) || ! $gateways ) {
+		return '';
+	}
+	foreach ( $gateways as $id => $gateway ) {
+		if ( is_object( $gateway ) && nh_checkout_is_snippet_gateway( (string) $id ) ) {
+			return (string) $id;
+		}
+	}
+	return nh_checkout_first_gateway_id( $gateways );
+}
+
+/**
  * How many payment methods Woo will show on checkout.
  *
  * @return int
@@ -712,9 +740,14 @@ function nh_checkout_prefer_default_gateway( $gateways ) {
 		return $gateways;
 	}
 
+	$posted = nh_checkout_posted_payment_method();
 	$chosen = nh_checkout_chosen_payment_method();
-	if ( $chosen === '' || ! isset( $gateways[ $chosen ] ) ) {
-		$chosen = nh_checkout_first_gateway_id( $gateways );
+	$preferred = nh_checkout_preferred_default_gateway_id( $gateways );
+
+	// No choice yet, or PayPal Fastlane stole first place — prefer Kustom/Svea so
+	// the iframe mounts. Keep an explicit posted selection (customer clicked PayPal).
+	if ( $posted === '' && ( $chosen === '' || ! isset( $gateways[ $chosen ] ) || nh_checkout_is_auto_paypal_default( $chosen, $preferred ) ) ) {
+		$chosen = $preferred !== '' ? $preferred : $chosen;
 		if ( $chosen !== '' && function_exists( 'WC' ) && WC()->session ) {
 			WC()->session->set( 'chosen_payment_method', $chosen );
 		}
@@ -726,6 +759,21 @@ function nh_checkout_prefer_default_gateway( $gateways ) {
 		}
 	}
 	return $gateways;
+}
+
+/**
+ * True when the session method is PayPal Fastlane/AXO and a snippet gateway should win.
+ *
+ * @param string $chosen    Current method id.
+ * @param string $preferred Preferred default (snippet if available).
+ * @return bool
+ */
+function nh_checkout_is_auto_paypal_default( $chosen, $preferred ) {
+	if ( $preferred === '' || ! nh_checkout_is_snippet_gateway( $preferred ) ) {
+		return false;
+	}
+	$id = strtolower( (string) $chosen );
+	return (bool) preg_match( '/^ppcp-axo|ppcp_axo|axo-gateway/', $id );
 }
 
 /**
@@ -823,7 +871,7 @@ function nh_checkout_lock_empty_payment_choice() {
 	if ( $current !== '' && $current !== 'nh_none' && $current !== 'undefined' ) {
 		return;
 	}
-	$first = nh_checkout_first_gateway_id();
+	$first = nh_checkout_preferred_default_gateway_id();
 	WC()->session->set( 'chosen_payment_method', $first !== '' ? $first : 'nh_none' );
 }
 
