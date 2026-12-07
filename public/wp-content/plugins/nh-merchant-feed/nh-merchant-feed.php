@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: NH Merchant Feed
- * Description: Nightly Google Merchant Center product feed (RSS 2.0 + g: namespace) for each Norhage shop. Minimal settings, one XML URL per site.
- * Version: 1.0.0
+ * Description: Nightly Google Merchant Center product feed plus optional 5-star product reviews XML for each Norhage shop.
+ * Version: 1.1.0
  * Author: Daiva Reinike
  * Requires Plugins: woocommerce
  * Text Domain: nh-merchant-feed
@@ -14,15 +14,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'NH_MF_VERSION', '1.0.0' );
+define( 'NH_MF_VERSION', '1.1.0' );
 define( 'NH_MF_PATH', plugin_dir_path( __FILE__ ) );
 define( 'NH_MF_URL', plugin_dir_url( __FILE__ ) );
 define( 'NH_MF_OPT', 'nh_merchant_feed_settings' );
 define( 'NH_MF_STATUS_OPT', 'nh_merchant_feed_status' );
+define( 'NH_MF_REVIEWS_STATUS_OPT', 'nh_merchant_reviews_status' );
 define( 'NH_MF_CRON_HOOK', 'nh_mf_generate_feed' );
 
 require_once NH_MF_PATH . 'includes/class-nh-mf-settings.php';
 require_once NH_MF_PATH . 'includes/class-nh-mf-builder.php';
+require_once NH_MF_PATH . 'includes/class-nh-mf-reviews-builder.php';
 require_once NH_MF_PATH . 'includes/class-nh-mf-cron.php';
 require_once NH_MF_PATH . 'includes/class-nh-mf-serve.php';
 require_once NH_MF_PATH . 'includes/class-nh-mf-admin.php';
