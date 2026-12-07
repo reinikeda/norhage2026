@@ -140,8 +140,9 @@ nh_bcr_assert(
 	(bool) preg_match( '/msgid "Place order"\s*\nmsgstr "Zahlungspflichtig bestellen"/', $de )
 );
 nh_bcr_assert(
-	'da_DK phone is not Swedish +46',
-	false === strpos( $da, 'msgstr "+46 728 380 058"' )
+	'da_DK phone uses Swedish support line (DK shop shares SE company)',
+	false !== strpos( $da, 'msgstr "+46 728 380 058"' )
+	&& false !== strpos( $da, 'msgstr "+46728380058"' )
 );
 nh_bcr_assert(
 	'da_DK Pay/Place order uses Afgiv bestilling',
