@@ -59,10 +59,8 @@ msgstr "Välj alternativ"
 #: functions.php:376
 msgid "View product"
 msgstr "Visa produkt"
-
 msgid "Show more"
 msgstr "Visa mer"
-
 msgid "Show less"
 msgstr "Visa mindre"
 
@@ -285,7 +283,6 @@ msgstr ""
 #: inc/product-customize.php:551 inc/product-customize.php:593
 msgid "Cutting fee per sheet"
 msgstr "Skärkostnad per ark"
-
 msgid "Cutting fee per metre"
 msgstr "Skärkostnad per meter"
 
@@ -538,16 +535,11 @@ msgctxt "Post Type General Name"
 msgid "Services"
 msgstr "Tjänster"
 
-#: inc/services.php:25
-msgctxt "Post Type Singular Name"
+#: inc/services.php:27
 msgid "Service"
 msgstr "Tjänst"
 
 #: inc/services.php:26 inc/services.php:51
-msgid "Services"
-msgstr "Tjänster"
-
-#: inc/services.php:27
 msgid "Add New Service"
 msgstr "Lägg till ny tjänst"
 
@@ -1005,7 +997,6 @@ msgstr "Delsumma"
 #: woocommerce/pdf/norhage/invoice.php:218
 msgid "Shipping"
 msgstr "Frakt"
-
 msgid "Shipment"
 msgstr "Frakt"
 
@@ -1036,25 +1027,18 @@ msgstr "Överväg alternativ"
 #: inc/meta-boxes.php:126
 msgid "Pay attention"
 msgstr "Observera"
-
 msgid "We couldn't find that page"
 msgstr "Vi kunde ikke hitta sidan"
-
 msgid "We've recently updated our website and are doing everything we can to fix broken links — but sometimes a 404 still slips through. Feel free to browse our updated site."
 msgstr "Vi har nylig oppdaterat vår webbplats og gjør allt vi kan for å åtgärda brutna länkar – men ibland slinker en 404-sida ändå igenom. Titta gärna runt på vår nya sajten."
-
 msgid "Back to Homepage"
 msgstr "Tillbaka till startsidan"
-
 msgid "This link is from our previous shop or is no longer available. Search for a product, or continue from a category below."
 msgstr "Den här länken är från den tidigare butiken eller finns inte längre. Sök efter en produkt eller fortsätt från en kategori nedan."
-
 msgid "Were you looking for these?"
 msgstr "Letade du efter de här?"
-
 msgid "Popular products"
 msgstr "Populära produkter"
-
 msgid "Browse the shop"
 msgstr "Gå till butiken"
 
@@ -1723,52 +1707,36 @@ msgstr "Utöver takkomponenter erbjuder vi ett brett utbud av produkter som för
 #: inc/sample-order.php
 msgid "Order a sample"
 msgstr "Beställ prov"
-
 msgid "Add sample"
 msgstr "Lägg till prov"
-
 msgid "The selected product could not be found."
 msgstr "Den valda produkten kunde inte hittas."
-
 msgid "Sample ordering is not enabled for this product."
 msgstr "Provbeställning är inte aktiverad för denna produkt."
-
 msgid "Sample width, length, or price has not been configured."
 msgstr "Provets bredd, längd eller pris har inte ställts in."
-
 msgid "The sample settings are not valid."
 msgstr "Inställningarna för provet är inte giltiga."
-
 msgid "No purchasable variation was found for this product."
 msgstr "Ingen köpbar variant hittades för denna produkt."
-
 msgid "WooCommerce rejected this sample item."
 msgstr "WooCommerce nekade denna provartikel."
-
 msgid "Sample added to cart."
 msgstr "Prov tillagt i varukorgen."
-
 msgid "Cutting type"
 msgstr "Skärningstyp"
-
 msgid "Sample"
 msgstr "Prov"
-
 msgid "Dimensions"
 msgstr "Mått"
-
 msgid "Qty: 1"
 msgstr "Antal: 1"
-
 msgid "Adding..."
 msgstr "Lägger till..."
-
 msgid "Added"
 msgstr "Tillagd"
-
 msgid "Could not add sample to cart."
 msgstr "Kunde inte lägga till prov i varukorgen."
-
 msgid "Could not connect to WooCommerce. Please try again."
 msgstr "Kunde inte ansluta till WooCommerce. Försök igen."
 
@@ -1787,124 +1755,88 @@ msgstr "Har du en rabattkod?"
 #: inc/checkout-ux.php
 msgid "I am ordering as"
 msgstr "Jag beställer som"
-
 msgid "Private"
 msgstr "Privatperson"
-
 msgid "Business"
 msgstr "Företag"
-
 msgid "Business name"
 msgstr "Företagsnamn"
-
 msgid "Registration number"
 msgstr "Organisationsnummer"
-
 msgid "Business details"
 msgstr "Företagsuppgifter"
-
 msgid "Contact"
 msgstr "Kontaktuppgifter"
-
 msgid "Address"
 msgstr "Adress"
-
 msgid "Your details"
 msgstr "Dina uppgifter"
-
 msgid "Please enter your business name."
 msgstr "Ange företagsnamn."
-
 msgid "Please enter your registration number."
 msgstr "Ange organisationsnummer."
-
 msgid "Please enter a phone number."
 msgstr "Ange ett telefonnummer."
-
 msgid "Order summary"
 msgstr "Ordersammanfattning"
 
 #. translators: %s: formatted shipping price
 msgid "Shipping: %s"
 msgstr "Frakt: %s"
-
 msgid "Contact person"
 msgstr "Kontaktperson"
-
 msgid "Add a note (optional)"
 msgstr "Lägg till en kommentar (valfritt)"
 
 #. translators: %s: company registration number
 msgid "Reg. no. %s"
 msgstr "Org.nr %s"
-
 msgid "Customer type"
 msgstr "Kundtyp"
-
 msgid "Apartment, suite, etc."
 msgstr "Lägenhet, våning osv."
-
 msgid "Secure checkout"
 msgstr "Säker kassa"
-
 msgid "Other payment method"
 msgstr "Annat betalsätt"
-
 msgid "Choose another payment method"
 msgstr "Välj ett annat betalsätt"
-
 msgid "Continue to payment"
 msgstr "Fortsätt till betalning"
-
 msgid "Back to details"
 msgstr "Tillbaka till uppgifter"
-
 msgid "Choose how you want to pay"
 msgstr "Välj hur du vill betala"
-
 msgid "Please choose a payment method."
 msgstr "Välj ett betalsätt."
 msgid "Please choose a bank or card in MakeCommerce."
 msgstr "Välj bank eller kort i MakeCommerce."
-
-
 msgid "Please agree to the website terms and conditions to continue."
 msgstr "Godkänn webbplatsens villkor för att fortsätta."
-
 msgid "Direct bank transfer"
 msgstr "Direkt banköverföring"
-
 msgid "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account."
 msgstr "Betala direkt till vårt bankkonto. Ange ordernumret som referens. Ordern skickas när betalningen syns på kontot."
-
 msgid "Place order"
 msgstr "Lägg order"
-
 msgid "Payment"
 msgstr "Betalning"
-
 msgid "Your order"
 msgstr "Din beställning"
 
 #: inc/checkout-ux.php
 msgid "Please enter a first name."
 msgstr "Ange ett förnamn."
-
 msgid "Please enter a last name."
 msgstr "Ange ett efternamn."
-
 msgid "Country calling code"
 msgstr "Landsnummer"
-
 msgid "Contact email"
 msgstr "Kontakt-e-post"
-
 msgid "Contact phone"
 msgstr "Kontakttelefon"
-
 msgid "Please enter a valid contact email."
 msgstr "Ange en giltig kontakt-e-postadress."
-
 msgid "Please enter a valid phone number."
 msgstr "Ange ett giltigt telefonnummer."
 
@@ -2114,76 +2046,52 @@ msgstr "Du får uppdateringar om leveransen."
 #: inc/checkout-ux.php
 msgid "Continue shopping"
 msgstr "Fortsätt handla"
-
 msgid "Breadcrumbs"
 msgstr "Länkstig"
-
 msgid "Key product features"
 msgstr "Viktiga produktegenskaper"
-
 msgid "Please enter length (m)."
 msgstr "Ange längd (m)."
-
 msgid "Please enter a valid length in metres."
 msgstr "Ange en giltig längd i meter."
-
 msgid "Minimum length is %s m."
 msgstr "Minsta längd är %s m."
-
 msgid "Maximum length is %s m."
 msgstr "Största längd är %s m."
-
 msgid "Length must align to %1$s m steps starting at %2$s m."
 msgstr "Längden måste följa steg om %1$s m från %2$s m."
-
 msgid "Cutting fee per unit"
 msgstr "Kapningsavgift per enhet"
-
 msgid "View products by %s"
 msgstr "Visa produkter från %s"
-
 msgid "Bundle Box Name"
 msgstr "Bundle-boxnamn"
-
 msgid "If set, this name will be used in the bundle box instead of the product title."
 msgstr "Om angivet används detta namn i bundle-boxen i stället för produkttiteln."
-
 msgid "Enable sample ordering"
 msgstr "Aktivera provbeställning"
-
 msgid "Show \"Order a sample\" strip on the front end."
 msgstr "Visa \"Beställ ett prov\"-listen i butiken."
-
 msgid "Sample width (mm)"
 msgstr "Provbredd (mm)"
-
 msgid "Sample length (mm)"
 msgstr "Provlängd (mm)"
-
 msgid "Sample price (€)"
 msgstr "Provpris (€)"
-
 msgid "Logo"
 msgstr "Logotyp"
-
 msgid "Select Logo"
 msgstr "Välj logotyp"
-
 msgid "Use this logo"
 msgstr "Använd denna logotyp"
-
 msgid "Attached FAQ IDs"
 msgstr "Kopplade FAQ-ID:n"
-
 msgid "Available IDs:"
 msgstr "Tillgängliga ID:n:"
-
 msgid "FAQ topics"
 msgstr "FAQ-ämnen"
-
 msgid "Product FAQ IDs"
 msgstr "Produkt-FAQ-ID:n"
-
 msgid "Use comma-separated FAQ IDs. This is the same product meta field used by CSV imports."
 msgstr "Kommaseparerade FAQ-ID:n. Samma produktmetafält som vid CSV-import."
 
@@ -2228,25 +2136,18 @@ msgstr "På den här sidan"
 
 #~ msgid "Max per bundle: %d"
 #~ msgstr "Max antal per paket: %d"
-
 msgid "Product information"
 msgstr "Produktinformation"
-
 msgid "Show %d more"
 msgstr "Visa %d till"
-
 msgid "Bundle items"
 msgstr "Tilläggsprodukter"
-
 msgid "Bundle box name"
 msgstr "Namn i bundelrutan"
-
 msgid "You can also edit these extras in a product CSV. In Products → Export, include %s. One add-on per line: SKU; max=2; free=1; pa_width=10-mm. Attribute values can be the term slug or the visible name. Import replaces the whole list."
 msgstr "Du kan också redigera dessa tillägg i en produkt-CSV. I Produkter → Exportera, ta med %s. Ett tillägg per rad: SKU; max=2; free=1; pa_width=10-mm. Attributvärden kan vara slug eller synligt namn. Import ersätter hela listan."
-
 msgid "PDF downloads"
 msgstr "PDF-nedladdningar"
-
 msgid "You can also edit these files in a product CSV. In Products → Export, include %s. One file per line: Label; https://example.com/file.pdf. Import replaces the whole list."
 msgstr "Du kan också redigera dessa filer i en produkt-CSV. I Produkter → Exportera, ta med %s. En fil per rad: Etikett; https://example.com/file.pdf. Import ersätter hela listan."
 
@@ -2260,19 +2161,51 @@ msgstr "Från:"
 #: inc/catalog-button.php
 msgid "Select"
 msgstr "Välj"
-
-msgid "Yes, email me offers and gardening tips"
-msgstr "Ja, skicka mig erbjudanden och trädgårdstips via e-post"
-
-
+msgid "Send me offers and gardening tips (optional)"
+msgstr "Skicka mig erbjudanden och trädgårdstips (valfritt)"
 msgid "Newsletter subscribe failed: %s"
 msgstr "Nyhetsbrevsprenumeration misslyckades: %s"
-
 msgid "Customer opted in to the newsletter (Sender.net)."
 msgstr "Kunden valde att prenumerera på nyhetsbrevet (Sender.net)."
-
 msgid "Newsletter"
 msgstr "Nyhetsbrev"
-
-msgid "Optional. Uses your order email — unsubscribe anytime."
-msgstr "Valfritt. Använder e-posten från din order — avsluta prenumerationen när som helst."
+msgid "Uses your order email — unsubscribe anytime."
+msgstr "Använder din order-e-post — avregistrera dig när som helst."
+msgid "Basket"
+msgstr "Varukorg"
+msgid "Details & delivery"
+msgstr "Uppgifter & leverans"
+msgid "Checkout steps"
+msgstr "Kassasteg"
+msgid "Your basket (%d item)"
+msgid_plural "Your basket (%d items)"
+msgstr[0] "Din varukorg (%d vara)"
+msgstr[1] "Din varukorg (%d varor)"
+msgid "Your basket (%d items)"
+msgstr "Din varukorg (%d varor)"
+msgid "Go to checkout"
+msgstr "Gå till kassan"
+msgid "Go to secure checkout"
+msgstr "Gå till säker kassa"
+msgid "Total incl. VAT"
+msgstr "Totalt inkl. moms"
+msgid "Estimate"
+msgstr "Beräkna"
+msgid "Help:"
+msgstr "Hjälp:"
+msgid "Pay later"
+msgstr "Betala senare"
+msgid "Debit & Credit Cards"
+msgstr "Debit- och kreditkort"
+msgid "Pay quickly with Apple Pay on this device."
+msgstr "Betala snabbt med Apple Pay på den här enheten."
+msgid "Pay quickly with Google Pay on this device."
+msgstr "Betala snabbt med Google Pay på den här enheten."
+msgid "Pay from your bank with Trustly."
+msgstr "Betala från din bank med Trustly."
+msgid "Apple Pay"
+msgstr "Apple Pay"
+msgid "Google Pay"
+msgstr "Google Pay"
+msgid "Trustly"
+msgstr "Trustly"

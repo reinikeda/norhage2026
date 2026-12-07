@@ -59,10 +59,8 @@ msgstr "Valitse mitat"
 #: functions.php:376
 msgid "View product"
 msgstr "Katso tuote"
-
 msgid "Show more"
 msgstr "Näytä lisää"
-
 msgid "Show less"
 msgstr "Näytä vähemmän"
 
@@ -285,7 +283,6 @@ msgstr "Ota mittatilausleikkaus käyttöön"
 #: inc/product-customize.php:551 inc/product-customize.php:593
 msgid "Cutting fee per sheet"
 msgstr "Leikkausmaksu / levy"
-
 msgid "Cutting fee per metre"
 msgstr "Leikkausmaksu / metri"
 
@@ -538,16 +535,11 @@ msgctxt "Post Type General Name"
 msgid "Services"
 msgstr "Palvelut"
 
-#: inc/services.php:25
-msgctxt "Post Type Singular Name"
+#: inc/services.php:27
 msgid "Service"
 msgstr "Palvelu"
 
 #: inc/services.php:26 inc/services.php:51
-msgid "Services"
-msgstr "Palvelut"
-
-#: inc/services.php:27
 msgid "Add New Service"
 msgstr "Lisää uusi palvelu"
 
@@ -1005,7 +997,6 @@ msgstr "Välisummaa"
 #: woocommerce/pdf/norhage/invoice.php:218
 msgid "Shipping"
 msgstr "Toimitus"
-
 msgid "Shipment"
 msgstr "Toimitus"
 
@@ -1036,25 +1027,18 @@ msgstr "Harkitse vaihtoehtoja"
 #: inc/meta-boxes.php:126
 msgid "Pay attention"
 msgstr "Kiinnitä huomiota"
-
 msgid "We couldn't find that page"
 msgstr "Sivua ei löytynyt"
-
 msgid "We've recently updated our website and are doing everything we can to fix broken links — but sometimes a 404 still slips through. Feel free to browse our updated site."
 msgstr "Olemme hiljattain uudistaneet verkkosivumme ja teemme parhaamme korjataksemme toimimattomat linkit – joskus 404-virhe pääsee kuitenkin vilahtamaan läpi. Voit vapaasti selailla uudistunutta sivustoamme."
-
 msgid "Back to Homepage"
 msgstr "Takaisin etusivulle"
-
 msgid "This link is from our previous shop or is no longer available. Search for a product, or continue from a category below."
 msgstr "Tämä linkki on vanhasta verkkokaupasta tai sitä ei enää ole. Hae tuotetta tai jatka alempaa kategoriasta."
-
 msgid "Were you looking for these?"
 msgstr "Etsitkö näitä?"
-
 msgid "Popular products"
 msgstr "Suosituimmat tuotteet"
-
 msgid "Browse the shop"
 msgstr "Siirry kauppaan"
 
@@ -1723,52 +1707,36 @@ msgstr "Kattotarvikkeiden lisäksi tarjoamme monia muita tuotteita ulkotilojen v
 #: inc/sample-order.php
 msgid "Order a sample"
 msgstr "Tilaa näyte"
-
 msgid "Add sample"
 msgstr "Lisää näyte"
-
 msgid "The selected product could not be found."
 msgstr "Valittua tuotetta ei löytynyt."
-
 msgid "Sample ordering is not enabled for this product."
 msgstr "Näytteen tilaaminen ei ole käytössä tälle tuotteelle."
-
 msgid "Sample width, length, or price has not been configured."
 msgstr "Näytteen leveyttä, pituutta tai hintaa ei ole määritetty."
-
 msgid "The sample settings are not valid."
 msgstr "Näytteen asetukset eivät ole kelvollisia."
-
 msgid "No purchasable variation was found for this product."
 msgstr "Tälle tuotteelle ei löytynyt ostettavaa muunnelmaa."
-
 msgid "WooCommerce rejected this sample item."
 msgstr "WooCommerce hylkäsi tämän näytetuotteen."
-
 msgid "Sample added to cart."
 msgstr "Näyte lisätty ostoskoriin."
-
 msgid "Cutting type"
 msgstr "Leikkaustapa"
-
 msgid "Sample"
 msgstr "Näyte"
-
 msgid "Dimensions"
 msgstr "Mitat"
-
 msgid "Qty: 1"
 msgstr "Määrä: 1"
-
 msgid "Adding..."
 msgstr "Lisätään..."
-
 msgid "Added"
 msgstr "Lisätty"
-
 msgid "Could not add sample to cart."
 msgstr "Näytettä ei voitu lisätä ostoskoriin."
-
 msgid "Could not connect to WooCommerce. Please try again."
 msgstr "Yhteyttä WooCommerceen ei saatu. Yritä uudelleen."
 
@@ -1787,124 +1755,88 @@ msgstr "Onko sinulla alennuskoodi?"
 #: inc/checkout-ux.php
 msgid "I am ordering as"
 msgstr "Tilaan"
-
 msgid "Private"
 msgstr "Yksityishenkilö"
-
 msgid "Business"
 msgstr "Yritys"
-
 msgid "Business name"
 msgstr "Yrityksen nimi"
-
 msgid "Registration number"
 msgstr "Y-tunnus"
-
 msgid "Business details"
 msgstr "Yritystiedot"
-
 msgid "Contact"
 msgstr "Yhteystiedot"
-
 msgid "Address"
 msgstr "Osoite"
-
 msgid "Your details"
 msgstr "Omat tietosi"
-
 msgid "Please enter your business name."
 msgstr "Anna yrityksen nimi."
-
 msgid "Please enter your registration number."
 msgstr "Anna Y-tunnus."
-
 msgid "Please enter a phone number."
 msgstr "Anna puhelinnumero."
-
 msgid "Order summary"
 msgstr "Tilauksen yhteenveto"
 
 #. translators: %s: formatted shipping price
 msgid "Shipping: %s"
 msgstr "Toimitus: %s"
-
 msgid "Contact person"
 msgstr "Yhteyshenkilö"
-
 msgid "Add a note (optional)"
 msgstr "Lisää viesti (valinnainen)"
 
 #. translators: %s: company registration number
 msgid "Reg. no. %s"
 msgstr "Y-tunnus %s"
-
 msgid "Customer type"
 msgstr "Asiakastyyppi"
-
 msgid "Apartment, suite, etc."
 msgstr "Huoneisto, kerros jne."
-
 msgid "Secure checkout"
 msgstr "Turvallinen kassa"
-
 msgid "Other payment method"
 msgstr "Muu maksutapa"
-
 msgid "Choose another payment method"
 msgstr "Valitse toinen maksutapa"
-
 msgid "Continue to payment"
 msgstr "Jatka maksamaan"
-
 msgid "Back to details"
 msgstr "Takaisin tietoihin"
-
 msgid "Choose how you want to pay"
 msgstr "Valitse, miten haluat maksaa"
-
 msgid "Please choose a payment method."
 msgstr "Valitse maksutapa."
 msgid "Please choose a bank or card in MakeCommerce."
 msgstr "Valitse pankki tai kortti MakeCommercessa."
-
-
 msgid "Please agree to the website terms and conditions to continue."
 msgstr "Hyväksy sivuston käyttöehdot jatkaaksesi."
-
 msgid "Direct bank transfer"
 msgstr "Suora pankkisiirto"
-
 msgid "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account."
 msgstr "Maksa suoraan pankkitilillemme. Käytä tilausnumeroa viitteenä. Toimitamme tilauksen, kun maksu näkyy tilillä."
-
 msgid "Place order"
 msgstr "Lähetä tilaus"
-
 msgid "Payment"
 msgstr "Maksu"
-
 msgid "Your order"
 msgstr "Tilauksesi"
 
 #: inc/checkout-ux.php
 msgid "Please enter a first name."
 msgstr "Anna etunimi."
-
 msgid "Please enter a last name."
 msgstr "Anna sukunimi."
-
 msgid "Country calling code"
 msgstr "Maakoodi"
-
 msgid "Contact email"
 msgstr "Yhteyshenkilön sähköposti"
-
 msgid "Contact phone"
 msgstr "Yhteyshenkilön puhelin"
-
 msgid "Please enter a valid contact email."
 msgstr "Anna kelvollinen yhteyssähköposti."
-
 msgid "Please enter a valid phone number."
 msgstr "Anna kelvollinen puhelinnumero."
 
@@ -2114,76 +2046,52 @@ msgstr "Saat päivityksiä toimituksesta."
 #: inc/checkout-ux.php
 msgid "Continue shopping"
 msgstr "Jatka ostoksia"
-
 msgid "Breadcrumbs"
 msgstr "Murupolku"
-
 msgid "Key product features"
 msgstr "Tärkeimmät tuoteominaisuudet"
-
 msgid "Please enter length (m)."
 msgstr "Anna pituus (m)."
-
 msgid "Please enter a valid length in metres."
 msgstr "Anna kelvollinen pituus metreinä."
-
 msgid "Minimum length is %s m."
 msgstr "Vähimmäispituus on %s m."
-
 msgid "Maximum length is %s m."
 msgstr "Enimmäispituus on %s m."
-
 msgid "Length must align to %1$s m steps starting at %2$s m."
 msgstr "Pituuden on noudatettava %1$s m askelia alkaen %2$s m."
-
 msgid "Cutting fee per unit"
 msgstr "Leikkausmaksu per yksikkö"
-
 msgid "View products by %s"
 msgstr "Näytä tuotteet merkillä %s"
-
 msgid "Bundle Box Name"
 msgstr "Bundle-laatikon nimi"
-
 msgid "If set, this name will be used in the bundle box instead of the product title."
 msgstr "Jos asetettu, tätä nimeä käytetään bundle-laatikossa tuotenimen sijaan."
-
 msgid "Enable sample ordering"
 msgstr "Ota näytilaus käyttöön"
-
 msgid "Show \"Order a sample\" strip on the front end."
 msgstr "Näytä \"Tilaa näyte\" -palkki kaupassa."
-
 msgid "Sample width (mm)"
 msgstr "Näytteen leveys (mm)"
-
 msgid "Sample length (mm)"
 msgstr "Näytteen pituus (mm)"
-
 msgid "Sample price (€)"
 msgstr "Näytteen hinta (€)"
-
 msgid "Logo"
 msgstr "Logo"
-
 msgid "Select Logo"
 msgstr "Valitse logo"
-
 msgid "Use this logo"
 msgstr "Käytä tätä logoa"
-
 msgid "Attached FAQ IDs"
 msgstr "Liitetyt UKK-tunnisteet"
-
 msgid "Available IDs:"
 msgstr "Käytettävissä olevat tunnisteet:"
-
 msgid "FAQ topics"
 msgstr "UKK-aiheet"
-
 msgid "Product FAQ IDs"
 msgstr "Tuotteen UKK-tunnisteet"
-
 msgid "Use comma-separated FAQ IDs. This is the same product meta field used by CSV imports."
 msgstr "Pilkuilla erotetut UKK-tunnisteet. Sama tuote-metafkenttä kuin CSV-tuonnissa."
 
@@ -2263,25 +2171,18 @@ msgstr "Tällä sivulla"
 
 #~ msgid "Use this to enable custom cutting on a Simple product. Standard-size variants are best kept on a separate Variable product."
 #~ msgstr "Käytä tätä, jos haluat ottaa mittatilausleikkauksen käyttöön yksinkertaisessa tuotteessa. Vakiokokoiset vaihtoehdot kannattaa pitää erillisessä muunnelmatuotteessa."
-
 msgid "Product information"
 msgstr "Tuotetiedot"
-
 msgid "Show %d more"
 msgstr "Näytä %d lisää"
-
 msgid "Bundle items"
 msgstr "Lisätuotteet"
-
 msgid "Bundle box name"
 msgstr "Nimi bundle-laatikossa"
-
 msgid "You can also edit these extras in a product CSV. In Products → Export, include %s. One add-on per line: SKU; max=2; free=1; pa_width=10-mm. Attribute values can be the term slug or the visible name. Import replaces the whole list."
 msgstr "Voit muokata näitä lisätuotteita myös tuote-CSV:ssä. Kohdassa Tuotteet → Vie ota mukaan %s. Yksi lisätuote per rivi: SKU; max=2; free=1; pa_width=10-mm. Attribuutin arvoksi käy slug tai näkyvä nimi. Tuonti korvaa koko listan."
-
 msgid "PDF downloads"
 msgstr "PDF-lataukset"
-
 msgid "You can also edit these files in a product CSV. In Products → Export, include %s. One file per line: Label; https://example.com/file.pdf. Import replaces the whole list."
 msgstr "Voit muokata näitä tiedostoja myös tuote-CSV:ssä. Kohdassa Tuotteet → Vie ota mukaan %s. Yksi tiedosto per rivi: Nimike; https://example.com/file.pdf. Tuonti korvaa koko listan."
 
@@ -2295,19 +2196,51 @@ msgstr "Alkaen:"
 #: inc/catalog-button.php
 msgid "Select"
 msgstr "Valitse"
-
-msgid "Yes, email me offers and gardening tips"
-msgstr "Kyllä, lähetä minulle tarjouksia ja puutarhavinkkejä sähköpostitse"
-
-
+msgid "Send me offers and gardening tips (optional)"
+msgstr "Lähetä minulle tarjouksia ja puutarhavinkkejä (valinnainen)"
 msgid "Newsletter subscribe failed: %s"
 msgstr "Uutiskirjeen tilaus epäonnistui: %s"
-
 msgid "Customer opted in to the newsletter (Sender.net)."
 msgstr "Asiakas tilasi uutiskirjeen (Sender.net)."
-
 msgid "Newsletter"
 msgstr "Uutiskirje"
-
-msgid "Optional. Uses your order email — unsubscribe anytime."
-msgstr "Valinnainen. Käyttää tilauksen sähköpostia — peruuta milloin tahansa."
+msgid "Uses your order email — unsubscribe anytime."
+msgstr "Käyttää tilausähköpostiasi — peruuta milloin tahansa."
+msgid "Basket"
+msgstr "Ostoskori"
+msgid "Details & delivery"
+msgstr "Tiedot ja toimitus"
+msgid "Checkout steps"
+msgstr "Kassan vaiheet"
+msgid "Your basket (%d item)"
+msgid_plural "Your basket (%d items)"
+msgstr[0] "Ostoskorisi (%d tuote)"
+msgstr[1] "Ostoskorisi (%d tuotetta)"
+msgid "Your basket (%d items)"
+msgstr "Ostoskorisi (%d tuotetta)"
+msgid "Go to checkout"
+msgstr "Siirry kassalle"
+msgid "Go to secure checkout"
+msgstr "Siirry turvalliseen kassaan"
+msgid "Total incl. VAT"
+msgstr "Yhteensä sis. ALV"
+msgid "Estimate"
+msgstr "Arvioi"
+msgid "Help:"
+msgstr "Tuki:"
+msgid "Pay later"
+msgstr "Maksa myöhemmin"
+msgid "Debit & Credit Cards"
+msgstr "Debit- ja luottokortit"
+msgid "Pay quickly with Apple Pay on this device."
+msgstr "Maksa nopeasti Apple Paylla tällä laitteella."
+msgid "Pay quickly with Google Pay on this device."
+msgstr "Maksa nopeasti Google Paylla tällä laitteella."
+msgid "Pay from your bank with Trustly."
+msgstr "Maksa pankistasi Trustlyn kautta."
+msgid "Apple Pay"
+msgstr "Apple Pay"
+msgid "Google Pay"
+msgstr "Google Pay"
+msgid "Trustly"
+msgstr "Trustly"

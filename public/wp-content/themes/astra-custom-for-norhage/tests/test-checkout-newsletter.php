@@ -37,12 +37,12 @@ nh_nl_assert(
 	false !== strpos( $payment, 'nh_checkout_render_newsletter_before_place_order' )
 );
 nh_nl_assert(
-	'newsletter defaults to checked',
-	(bool) preg_match( '/function nh_checkout_newsletter_is_checked[\s\S]*return true;/s', $inc )
+	'newsletter defaults to unchecked (GDPR)',
+	(bool) preg_match( '/function nh_checkout_newsletter_is_checked[\s\S]*return false;/s', $inc )
 );
 nh_nl_assert(
-	'newsletter session key bumped past sticky no',
-	false !== strpos( $inc, 'nh_newsletter_optin_v2' )
+	'newsletter session key bumped past default-on',
+	false !== strpos( $inc, 'nh_newsletter_optin_v3' )
 );
 nh_nl_assert(
 	'checkbox markup forces checked attribute when on',
@@ -74,12 +74,12 @@ nh_nl_assert(
 
 $locales = array( 'nb_NO', 'sv_SE', 'da_DK', 'de_DE', 'fi', 'lt_LT' );
 $required = array(
-	'Yes, email me offers and gardening tips',
-	'Optional. Uses your order email — unsubscribe anytime.',
+	'Send me offers and gardening tips (optional)',
+	'Uses your order email — unsubscribe anytime.',
 	'Newsletter',
 );
 nh_nl_assert(
-	'hidden 0 + checkbox 1 pair for default-on',
+	'hidden 0 + checkbox 1 pair for explicit opt-in',
 	false !== strpos( $inc, 'value="0"' ) && false !== strpos( $inc, 'value="1"' )
 );
 nh_nl_assert(

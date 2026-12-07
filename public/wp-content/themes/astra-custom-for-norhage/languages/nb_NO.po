@@ -59,10 +59,8 @@ msgstr "Velg alternativer"
 #: functions.php:376
 msgid "View product"
 msgstr "Se produkt"
-
 msgid "Show more"
 msgstr "Vis mer"
-
 msgid "Show less"
 msgstr "Vis mindre"
 
@@ -285,7 +283,6 @@ msgstr ""
 #: inc/product-customize.php:551 inc/product-customize.php:593
 msgid "Cutting fee per sheet"
 msgstr "Skjæreavgift per ark"
-
 msgid "Cutting fee per metre"
 msgstr "Skjæreavgift per meter"
 
@@ -538,16 +535,11 @@ msgctxt "Post Type General Name"
 msgid "Services"
 msgstr "Tjenester"
 
-#: inc/services.php:25
-msgctxt "Post Type Singular Name"
+#: inc/services.php:27
 msgid "Service"
 msgstr "Tjeneste"
 
 #: inc/services.php:26 inc/services.php:51
-msgid "Services"
-msgstr "Tjenester"
-
-#: inc/services.php:27
 msgid "Add New Service"
 msgstr "Legg til ny tjeneste"
 
@@ -1005,7 +997,6 @@ msgstr "Delsum"
 #: woocommerce/pdf/norhage/invoice.php:218
 msgid "Shipping"
 msgstr "Frakt"
-
 msgid "Shipment"
 msgstr "Frakt"
 
@@ -1036,25 +1027,18 @@ msgstr "Vurder alternativer"
 #: inc/meta-boxes.php:126
 msgid "Pay attention"
 msgstr "Vær oppmerksom"
-
 msgid "We couldn't find that page"
 msgstr "Vi fant ikke denne siden"
-
 msgid "We've recently updated our website and are doing everything we can to fix broken links — but sometimes a 404 still slips through. Feel free to browse our updated site."
 msgstr "Vi har nylig oppdatert nettsiden vår og gjør alt vi kan for å fikse ødelagte lenker – men av og til dukker det likevel opp en 404-feil. Let gjerne videre på våre nye sider."
-
 msgid "Back to Homepage"
 msgstr "Tilbake til forsiden"
-
 msgid "This link is from our previous shop or is no longer available. Search for a product, or continue from a category below."
 msgstr "Denne lenken er fra den gamle nettbutikken eller finnes ikke lenger. Søk etter et produkt, eller fortsett fra en kategori under."
-
 msgid "Were you looking for these?"
 msgstr "Letet du etter disse?"
-
 msgid "Popular products"
 msgstr "Populære produkter"
-
 msgid "Browse the shop"
 msgstr "Gå til butikken"
 
@@ -1723,52 +1707,36 @@ msgstr "I tillegg til takkomponenter tilbyr vi et bredt utvalg av produkter som 
 #: inc/sample-order.php
 msgid "Order a sample"
 msgstr "Bestill vareprøve"
-
 msgid "Add sample"
 msgstr "Legg til vareprøve"
-
 msgid "The selected product could not be found."
 msgstr "Fant ikke det valgte produktet."
-
 msgid "Sample ordering is not enabled for this product."
 msgstr "Bestilling av vareprøve er ikke tilgjengelig for dette produktet."
-
 msgid "Sample width, length, or price has not been configured."
 msgstr "Bredde, lengde eller pris for vareprøve er ikke konfigurert."
-
 msgid "The sample settings are not valid."
 msgstr "Innstillingene for vareprøven er ugyldige."
-
 msgid "No purchasable variation was found for this product."
 msgstr "Ingen kjøpbar variant ble funnet for dette produktet."
-
 msgid "WooCommerce rejected this sample item."
 msgstr "WooCommerce avviste denne vareprøven."
-
 msgid "Sample added to cart."
 msgstr "Vareprøve lagt i handlekurven."
-
 msgid "Cutting type"
 msgstr "Kuttetype"
-
 msgid "Sample"
 msgstr "Vareprøve"
-
 msgid "Dimensions"
 msgstr "Mål"
-
 msgid "Qty: 1"
 msgstr "Antall: 1"
-
 msgid "Adding..."
 msgstr "Legger til..."
-
 msgid "Added"
 msgstr "Lagt til"
-
 msgid "Could not add sample to cart."
 msgstr "Kunne ikke legge vareprøve i handlekurven."
-
 msgid "Could not connect to WooCommerce. Please try again."
 msgstr "Kunne ikke koble til WooCommerce. Vennligst prøv igjen."
 
@@ -1787,124 +1755,88 @@ msgstr "Har du en rabattkode?"
 #: inc/checkout-ux.php
 msgid "I am ordering as"
 msgstr "Jeg bestiller som"
-
 msgid "Private"
 msgstr "Privatkunde"
-
 msgid "Business"
 msgstr "Bedrift"
-
 msgid "Business name"
 msgstr "Firmanavn"
-
 msgid "Registration number"
 msgstr "Organisasjonsnummer"
-
 msgid "Business details"
 msgstr "Bedriftsopplysninger"
-
 msgid "Contact"
 msgstr "Kontaktinformasjon"
-
 msgid "Address"
 msgstr "Adresse"
-
 msgid "Your details"
 msgstr "Dine opplysninger"
-
 msgid "Please enter your business name."
 msgstr "Skriv inn firmanavn."
-
 msgid "Please enter your registration number."
 msgstr "Skriv inn organisasjonsnummer."
-
 msgid "Please enter a phone number."
 msgstr "Skriv inn et telefonnummer."
-
 msgid "Order summary"
 msgstr "Ordreoppsummering"
 
 #. translators: %s: formatted shipping price
 msgid "Shipping: %s"
 msgstr "Frakt: %s"
-
 msgid "Contact person"
 msgstr "Kontaktperson"
-
 msgid "Add a note (optional)"
 msgstr "Legg til en merknad (valgfritt)"
 
 #. translators: %s: company registration number
 msgid "Reg. no. %s"
 msgstr "Org.nr %s"
-
 msgid "Customer type"
 msgstr "Kundetype"
-
 msgid "Apartment, suite, etc."
 msgstr "Leilighet, etasje osv."
-
 msgid "Secure checkout"
 msgstr "Sikker kasse"
-
 msgid "Other payment method"
 msgstr "Annet betalingsvalg"
-
 msgid "Choose another payment method"
 msgstr "Velg en annen betalingsmåte"
-
 msgid "Continue to payment"
 msgstr "Fortsett til betaling"
-
 msgid "Back to details"
 msgstr "Tilbake til opplysninger"
-
 msgid "Choose how you want to pay"
 msgstr "Velg hvordan du vil betale"
-
 msgid "Please choose a payment method."
 msgstr "Velg en betalingsmåte."
 msgid "Please choose a bank or card in MakeCommerce."
 msgstr "Velg bank eller kort i MakeCommerce."
-
-
 msgid "Please agree to the website terms and conditions to continue."
 msgstr "Godta nettstedets vilkår og betingelser for å fortsette."
-
 msgid "Direct bank transfer"
 msgstr "Direkte bankoverføring"
-
 msgid "Make your payment directly into our bank account. Please use your Order ID as the payment reference. Your order will not be shipped until the funds have cleared in our account."
 msgstr "Betal direkte til vår bankkonto. Bruk ordrenummeret som merknad. Vi sender varene når betalingen er registrert."
-
 msgid "Place order"
 msgstr "Fullfør ordre"
-
 msgid "Payment"
 msgstr "Betaling"
-
 msgid "Your order"
 msgstr "Din bestilling"
 
 #: inc/checkout-ux.php
 msgid "Please enter a first name."
 msgstr "Skriv inn et fornavn."
-
 msgid "Please enter a last name."
 msgstr "Skriv inn et etternavn."
-
 msgid "Country calling code"
 msgstr "Landskode"
-
 msgid "Contact email"
 msgstr "Kontakt-e-post"
-
 msgid "Contact phone"
 msgstr "Kontakttelefon"
-
 msgid "Please enter a valid contact email."
 msgstr "Skriv inn en gyldig kontakt-e-postadresse."
-
 msgid "Please enter a valid phone number."
 msgstr "Skriv inn et gyldig telefonnummer."
 
@@ -2114,76 +2046,52 @@ msgstr "Du får oppdateringer om leveringen."
 #: inc/checkout-ux.php
 msgid "Continue shopping"
 msgstr "Fortsett å handle"
-
 msgid "Breadcrumbs"
 msgstr "Brødsmuler"
-
 msgid "Key product features"
 msgstr "Viktige produktegenskaper"
-
 msgid "Please enter length (m)."
 msgstr "Angi lengde (m)."
-
 msgid "Please enter a valid length in metres."
 msgstr "Angi en gyldig lengde i meter."
-
 msgid "Minimum length is %s m."
 msgstr "Minimumslengde er %s m."
-
 msgid "Maximum length is %s m."
 msgstr "Maksimumslengde er %s m."
-
 msgid "Length must align to %1$s m steps starting at %2$s m."
 msgstr "Lengden må følge trinn på %1$s m fra %2$s m."
-
 msgid "Cutting fee per unit"
 msgstr "Kappegebyr per enhet"
-
 msgid "View products by %s"
 msgstr "Se produkter fra %s"
-
 msgid "Bundle Box Name"
 msgstr "Bundle-boksnavn"
-
 msgid "If set, this name will be used in the bundle box instead of the product title."
 msgstr "Hvis satt, brukes dette navnet i bundle-boksen i stedet for produkttittelen."
-
 msgid "Enable sample ordering"
 msgstr "Aktiver prøvebestilling"
-
 msgid "Show \"Order a sample\" strip on the front end."
 msgstr "Vis \"Bestill en prøve\"-linjen i butikken."
-
 msgid "Sample width (mm)"
 msgstr "Prøvebredde (mm)"
-
 msgid "Sample length (mm)"
 msgstr "Prøvelengde (mm)"
-
 msgid "Sample price (€)"
 msgstr "Prøvepris (€)"
-
 msgid "Logo"
 msgstr "Logo"
-
 msgid "Select Logo"
 msgstr "Velg logo"
-
 msgid "Use this logo"
 msgstr "Bruk denne logoen"
-
 msgid "Attached FAQ IDs"
 msgstr "Tilknyttede FAQ-ID-er"
-
 msgid "Available IDs:"
 msgstr "Tilgjengelige ID-er:"
-
 msgid "FAQ topics"
 msgstr "FAQ-emner"
-
 msgid "Product FAQ IDs"
 msgstr "Produkt-FAQ-ID-er"
-
 msgid "Use comma-separated FAQ IDs. This is the same product meta field used by CSV imports."
 msgstr "Kommaseparerte FAQ-ID-er. Samme produktmetafelt som ved CSV-import."
 
@@ -2234,25 +2142,18 @@ msgstr "På denne siden"
 
 #~ msgid "Plus Quantity"
 #~ msgstr "Pluss Antall"
-
 msgid "Product information"
 msgstr "Produktinformasjon"
-
 msgid "Show %d more"
 msgstr "Vis %d til"
-
 msgid "Bundle items"
 msgstr "Tilleggsprodukter"
-
 msgid "Bundle box name"
 msgstr "Navn i bundelboks"
-
 msgid "You can also edit these extras in a product CSV. In Products → Export, include %s. One add-on per line: SKU; max=2; free=1; pa_width=10-mm. Attribute values can be the term slug or the visible name. Import replaces the whole list."
 msgstr "Du kan også redigere disse tilleggene i en produkt-CSV. I Produkter → Eksporter, ta med %s. Ett tillegg per linje: SKU; max=2; free=1; pa_width=10-mm. Attributtverdier kan være slug eller synlig navn. Import erstatter hele listen."
-
 msgid "PDF downloads"
 msgstr "PDF-nedlastinger"
-
 msgid "You can also edit these files in a product CSV. In Products → Export, include %s. One file per line: Label; https://example.com/file.pdf. Import replaces the whole list."
 msgstr "Du kan også redigere disse filene i en produkt-CSV. I Produkter → Eksporter, ta med %s. Én fil per linje: Etikett; https://example.com/file.pdf. Import erstatter hele listen."
 
@@ -2266,19 +2167,51 @@ msgstr "Fra:"
 #: inc/catalog-button.php
 msgid "Select"
 msgstr "Velg"
-
-msgid "Yes, email me offers and gardening tips"
-msgstr "Ja, send meg tilbud og hagetips på e-post"
-
-
+msgid "Send me offers and gardening tips (optional)"
+msgstr "Send meg tilbud og hagetips (valgfritt)"
 msgid "Newsletter subscribe failed: %s"
 msgstr "Nyhetsbrev-abonnement feilet: %s"
-
 msgid "Customer opted in to the newsletter (Sender.net)."
 msgstr "Kunden valgte å abonnere på nyhetsbrevet (Sender.net)."
-
 msgid "Newsletter"
 msgstr "Nyhetsbrev"
-
-msgid "Optional. Uses your order email — unsubscribe anytime."
-msgstr "Valgfritt. Bruker e-posten fra bestillingen — avmeld når som helst."
+msgid "Uses your order email — unsubscribe anytime."
+msgstr "Bruker e-posten fra bestillingen — meld deg av når som helst."
+msgid "Basket"
+msgstr "Handlekurv"
+msgid "Details & delivery"
+msgstr "Detaljer og levering"
+msgid "Checkout steps"
+msgstr "Kasse-steg"
+msgid "Your basket (%d item)"
+msgid_plural "Your basket (%d items)"
+msgstr[0] "Handlekurven din (%d vare)"
+msgstr[1] "Handlekurven din (%d varer)"
+msgid "Your basket (%d items)"
+msgstr "Handlekurven din (%d varer)"
+msgid "Go to checkout"
+msgstr "Gå til kassen"
+msgid "Go to secure checkout"
+msgstr "Gå til sikker kasse"
+msgid "Total incl. VAT"
+msgstr "Totalt inkl. MVA"
+msgid "Estimate"
+msgstr "Beregn"
+msgid "Help:"
+msgstr "Hjelp:"
+msgid "Pay later"
+msgstr "Betal senere"
+msgid "Debit & Credit Cards"
+msgstr "Debet- og kredittkort"
+msgid "Pay quickly with Apple Pay on this device."
+msgstr "Betal raskt med Apple Pay på denne enheten."
+msgid "Pay quickly with Google Pay on this device."
+msgstr "Betal raskt med Google Pay på denne enheten."
+msgid "Pay from your bank with Trustly."
+msgstr "Betal fra banken din med Trustly."
+msgid "Apple Pay"
+msgstr "Apple Pay"
+msgid "Google Pay"
+msgstr "Google Pay"
+msgid "Trustly"
+msgstr "Trustly"

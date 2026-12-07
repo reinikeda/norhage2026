@@ -19,7 +19,19 @@ function nh_cart_shipping_countries() {
 		return array();
 	}
 	$countries = WC()->countries->get_shipping_countries();
-	return is_array( $countries ) ? $countries : array();
+	if ( ! is_array( $countries ) ) {
+		return array();
+	}
+	// Drop duplicate country codes (e.g. Deutschland listed twice on .de).
+	$clean = array();
+	foreach ( $countries as $code => $label ) {
+		$code = strtoupper( (string) $code );
+		if ( $code === '' || isset( $clean[ $code ] ) ) {
+			continue;
+		}
+		$clean[ $code ] = $label;
+	}
+	return $clean;
 }
 
 /**
@@ -51,6 +63,7 @@ function nh_cart_ux_init() {
 
 	add_action( 'wp_enqueue_scripts', 'nh_cart_ux_assets', 100 );
 	add_action( 'wp_footer', 'nh_cart_ux_layout_lock_css', 1 );
+	add_action( 'woocommerce_before_cart', 'nh_cart_ux_progress_and_heading', 0 );
 	add_action( 'woocommerce_before_cart', 'nh_cart_ux_layout_open', 1 );
 	add_action( 'woocommerce_before_cart', 'nh_cart_ux_layout_main_open', 15 );
 	add_action( 'woocommerce_before_cart_collaterals', 'nh_cart_ux_render_cross_sells', 0 );
@@ -74,6 +87,139 @@ function nh_cart_ux_init() {
 
 	add_action( 'woocommerce_after_cart_item_name', 'nh_cart_print_item_sku', 5, 2 );
 	add_filter( 'woocommerce_checkout_cart_item_quantity', 'nh_checkout_append_item_sku', 20, 3 );
+	add_filter( 'woocommerce_cart_item_name', 'nh_cart_localize_product_name', 20, 3 );
+	add_filter( 'woocommerce_cart_item_thumbnail', 'nh_cart_larger_item_thumbnail', 20, 3 );
+	add_filter( 'gettext', 'nh_cart_ux_checkout_button_gettext', 20, 3 );
+}
+
+/**
+ * Prefer redesign CTA copy on the classic cart page.
+ *
+ * @param string $translation Translated text.
+ * @param string $text        Original.
+ * @param string $domain      Text domain.
+ * @return string
+ */
+function nh_cart_ux_checkout_button_gettext( $translation, $text, $domain ) {
+	if ( 'woocommerce' !== $domain || ! function_exists( 'is_cart' ) || ! is_cart() ) {
+		return $translation;
+	}
+	if ( 'Proceed to checkout' === $text ) {
+		return __( 'Go to secure checkout', 'nh-theme' );
+	}
+	return $translation;
+}
+
+/**
+ * Checkout steps + page heading above the basket.
+ */
+function nh_cart_ux_progress_and_heading() {
+	if ( ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+		return;
+	}
+	$count = (int) WC()->cart->get_cart_contents_count();
+	?>
+	<nav class="nh-cart-progress" aria-label="<?php echo esc_attr__( 'Checkout steps', 'nh-theme' ); ?>">
+		<ol class="nh-cart-progress__list">
+			<li class="nh-cart-progress__step is-active"><span class="nh-cart-progress__num">1</span> <?php esc_html_e( 'Basket', 'nh-theme' ); ?></li>
+			<li class="nh-cart-progress__step"><span class="nh-cart-progress__num">2</span> <?php esc_html_e( 'Details & delivery', 'nh-theme' ); ?></li>
+			<li class="nh-cart-progress__step"><span class="nh-cart-progress__num">3</span> <?php esc_html_e( 'Payment', 'nh-theme' ); ?></li>
+		</ol>
+	</nav>
+	<h1 class="nh-cart-heading">
+		<?php
+		echo esc_html(
+			sprintf(
+				/* translators: %d: number of items in the basket */
+				_n( 'Your basket (%d item)', 'Your basket (%d items)', $count, 'nh-theme' ),
+				$count
+			)
+		);
+		?>
+	</h1>
+	<?php
+}
+
+/**
+ * Prefer a larger cart thumbnail so product cards match the redesign.
+ *
+ * @param string $thumbnail HTML.
+ * @param array  $cart_item Cart item.
+ * @param string $cart_item_key Key.
+ * @return string
+ */
+function nh_cart_larger_item_thumbnail( $thumbnail, $cart_item, $cart_item_key ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+	$product = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+	if ( ! $product instanceof WC_Product ) {
+		return $thumbnail;
+	}
+	$image_id = $product->get_image_id();
+	if ( ! $image_id ) {
+		return $thumbnail;
+	}
+	$html = wp_get_attachment_image(
+		$image_id,
+		'woocommerce_thumbnail',
+		false,
+		array(
+			'class'   => 'attachment-woocommerce_thumbnail size-woocommerce_thumbnail nh-cart-thumb',
+			'alt'     => esc_attr( $product->get_name() ),
+			'loading' => 'lazy',
+		)
+	);
+	return $html ? $html : $thumbnail;
+}
+
+/**
+ * Fix common wrong-language size words left in shared product titles.
+ *
+ * @param string $name          Product name HTML.
+ * @param array  $cart_item     Cart item.
+ * @param string $cart_item_key Key.
+ * @return string
+ */
+function nh_cart_localize_product_name( $name, $cart_item, $cart_item_key ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+	if ( ! is_string( $name ) || $name === '' ) {
+		return $name;
+	}
+	$locale = function_exists( 'get_locale' ) ? get_locale() : '';
+	$maps   = array(
+		'nb_NO' => array(
+			'Storlek'   => 'Størrelse',
+			'Size'      => 'Størrelse',
+			'Størrelse' => 'Størrelse',
+			'Koko'      => 'Størrelse',
+		),
+		'nn_NO' => array(
+			'Storlek'   => 'Storleik',
+			'Size'      => 'Storleik',
+			'Størrelse' => 'Storleik',
+		),
+		'da_DK' => array(
+			'Storlek'   => 'Størrelse',
+			'Size'      => 'Størrelse',
+			'Koko'      => 'Størrelse',
+		),
+		'sv_SE' => array(
+			'Størrelse' => 'Storlek',
+			'Size'      => 'Storlek',
+			'Koko'      => 'Storlek',
+		),
+		'fi'    => array(
+			'Storlek'   => 'Koko',
+			'Størrelse' => 'Koko',
+			'Size'      => 'Koko',
+		),
+		'fi_FI' => array(
+			'Storlek'   => 'Koko',
+			'Størrelse' => 'Koko',
+			'Size'      => 'Koko',
+		),
+	);
+	if ( ! isset( $maps[ $locale ] ) ) {
+		return $name;
+	}
+	return strtr( $name, $maps[ $locale ] );
 }
 
 /**
@@ -369,11 +515,11 @@ function nh_cart_ux_sticky_bar() {
 	?>
 	<div class="nh-cart-sticky-bar" role="region" aria-label="<?php echo esc_attr__( 'Proceed to checkout', 'woocommerce' ); ?>">
 		<div class="nh-cart-sticky-bar__total">
-			<span class="nh-cart-sticky-bar__label"><?php esc_html_e( 'Total', 'woocommerce' ); ?></span>
+			<span class="nh-cart-sticky-bar__label"><?php esc_html_e( 'Total incl. VAT', 'nh-theme' ); ?></span>
 			<span class="nh-cart-sticky-bar__amount"><?php echo wp_kses_post( WC()->cart->get_total() ); ?></span>
 		</div>
 		<a class="nh-cart-sticky-bar__cta checkout-button button alt" href="<?php echo esc_url( $checkout ); ?>">
-			<?php esc_html_e( 'Proceed to checkout', 'woocommerce' ); ?>
+			<?php esc_html_e( 'Go to checkout', 'nh-theme' ); ?>
 		</a>
 	</div>
 	<?php
