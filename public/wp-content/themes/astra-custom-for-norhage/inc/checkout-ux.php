@@ -931,13 +931,34 @@ function nh_checkout_reset_snippet_sessions() {
 }
 
 /**
- * Svea/Kustom change-payment AJAX reloads checkout. Keep the payment step so
- * the iframe is allowed to render after that reload.
+ * Svea/Kustom change-payment AJAX. Only keep snippet mode when turning the
+ * iframe gateway ON. Turning it OFF must clear the flag so classic checkout
+ * can render after reload (otherwise .eu stays stuck on the Kustom iframe).
  */
 function nh_checkout_keep_payment_step_on_snippet_ajax() {
-	if ( function_exists( 'WC' ) && WC()->session ) {
-		WC()->session->set( 'nh_checkout_snippet_ready', '1' );
+	if ( ! function_exists( 'WC' ) || ! WC()->session ) {
+		return;
 	}
+
+	$turning_on = false;
+	foreach ( array( 'kco', 'svea' ) as $flag ) {
+		if ( ! isset( $_POST[ $flag ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			continue;
+		}
+		$raw = strtolower( sanitize_text_field( wp_unslash( (string) $_POST[ $flag ] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		if ( in_array( $raw, array( 'true', '1', 'yes' ), true ) ) {
+			$turning_on = true;
+			break;
+		}
+	}
+
+	if ( $turning_on ) {
+		WC()->session->set( 'nh_checkout_snippet_ready', '1' );
+		return;
+	}
+
+	WC()->session->set( 'nh_checkout_snippet_ready', '' );
+	nh_checkout_reset_snippet_sessions();
 }
 
 /**
