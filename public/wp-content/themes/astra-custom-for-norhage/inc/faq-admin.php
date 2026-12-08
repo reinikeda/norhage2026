@@ -522,6 +522,7 @@ function nh_theme_faq_render_admin_page() {
 						<tr>
 							<th class="nh-faq-col-drag"><span class="screen-reader-text"><?php esc_html_e( 'Reorder', 'nh-theme' ); ?></span></th>
 							<th><?php esc_html_e( 'Topic name', 'nh-theme' ); ?></th>
+							<th><?php esc_html_e( 'ID', 'nh-theme' ); ?></th>
 							<th><?php esc_html_e( 'Remove', 'nh-theme' ); ?></th>
 						</tr>
 					</thead>
@@ -745,6 +746,9 @@ function nh_theme_faq_admin_topic_row( $index, $topic_id, $label, $order, $locke
 				value="<?php echo esc_attr( $label ); ?>"
 				placeholder="<?php esc_attr_e( 'New topic name', 'nh-theme' ); ?>"
 			>
+		</td>
+		<td class="nh-faq-col-id">
+			<code class="nh-faq-topic-id-display"><?php echo esc_html( $topic_id ); ?></code>
 		</td>
 		<td>
 			<label>
