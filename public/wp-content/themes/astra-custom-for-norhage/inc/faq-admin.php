@@ -230,16 +230,31 @@ function nh_theme_faq_admin_assets( $hook ) {
 	wp_enqueue_style(
 		'nh-theme-faq-admin',
 		get_stylesheet_directory_uri() . '/assets/css/faq-admin.css',
-		array(),
+		array( 'dashicons' ),
 		$version
 	);
+
+	wp_enqueue_script( 'jquery-ui-sortable' );
 
 	wp_enqueue_script(
 		'nh-theme-faq-admin',
 		get_stylesheet_directory_uri() . '/assets/js/faq-admin.js',
-		array(),
+		array( 'jquery', 'jquery-ui-sortable' ),
 		$version,
 		true
+	);
+
+	wp_localize_script(
+		'nh-theme-faq-admin',
+		'nhFaqAdmin',
+		array(
+			'allTopics'      => __( 'All topics', 'nh-theme' ),
+			'noTopic'        => __( 'No topic', 'nh-theme' ),
+			'newQuestion'    => __( 'New question', 'nh-theme' ),
+			'dragHint'       => __( 'Drag handles set the frontend question order.', 'nh-theme' ),
+			/* translators: 1: visible count, 2: total count */
+			'filterCount'    => __( 'Showing %1$d of %2$d questions. Clear filters to drag-reorder.', 'nh-theme' ),
+		)
 	);
 }
 
@@ -499,15 +514,14 @@ function nh_theme_faq_render_admin_page() {
 			>
 				<h2><?php esc_html_e( 'Topics', 'nh-theme' ); ?></h2>
 				<p class="description">
-					<?php esc_html_e( 'Topics are the groups on the FAQ page, such as Ordering & Delivery. Order is the smallest number first.', 'nh-theme' ); ?>
+					<?php esc_html_e( 'Topics are the groups on the FAQ page, such as Ordering & Delivery. Drag the handle to set the frontend topic order.', 'nh-theme' ); ?>
 				</p>
 
 				<table class="widefat striped nh-faq-topic-table">
 					<thead>
 						<tr>
+							<th class="nh-faq-col-drag"><span class="screen-reader-text"><?php esc_html_e( 'Reorder', 'nh-theme' ); ?></span></th>
 							<th><?php esc_html_e( 'Topic name', 'nh-theme' ); ?></th>
-							<th><?php esc_html_e( 'Order', 'nh-theme' ); ?></th>
-							<th><?php esc_html_e( 'Move', 'nh-theme' ); ?></th>
 							<th><?php esc_html_e( 'Remove', 'nh-theme' ); ?></th>
 						</tr>
 					</thead>
@@ -552,19 +566,36 @@ function nh_theme_faq_render_admin_page() {
 					?>
 				</h2>
 				<p class="description">
-					<?php esc_html_e( 'A question needs an answer. Tick every topic where it should appear. Questions with no topic can still be used on products, but they stay off the main FAQ page.', 'nh-theme' ); ?>
+					<?php esc_html_e( 'A question needs an answer. Tick every topic where it should appear. Drag to set the frontend question order. Filter by topic to edit one group at a time.', 'nh-theme' ); ?>
 				</p>
 				<p class="description">
 					<?php esc_html_e( 'To keep a link, leave it written as HTML. Example: <a href="https://example.com">link text</a>.', 'nh-theme' ); ?>
 				</p>
 
-				<p>
-					<label class="screen-reader-text" for="nh-faq-admin-filter"><?php esc_html_e( 'Search questions', 'nh-theme' ); ?></label>
-					<input type="search" id="nh-faq-admin-filter" class="nh-faq-admin-filter regular-text" placeholder="<?php esc_attr_e( 'Search questions', 'nh-theme' ); ?>">
-				</p>
+				<div class="nh-faq-admin-toolbar">
+					<label for="nh-faq-topic-filter">
+						<span class="screen-reader-text"><?php esc_html_e( 'Filter by topic', 'nh-theme' ); ?></span>
+						<select id="nh-faq-topic-filter" class="nh-faq-topic-filter">
+							<option value=""><?php esc_html_e( 'All topics', 'nh-theme' ); ?></option>
+							<option value="__none__"><?php esc_html_e( 'No topic', 'nh-theme' ); ?></option>
+							<?php foreach ( $topics as $topic_id => $topic ) : ?>
+								<option value="<?php echo esc_attr( $topic_id ); ?>">
+									<?php echo esc_html( isset( $topic['label'] ) ? $topic['label'] : $topic_id ); ?>
+								</option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<label for="nh-faq-admin-filter">
+						<span class="screen-reader-text"><?php esc_html_e( 'Search questions', 'nh-theme' ); ?></span>
+						<input type="search" id="nh-faq-admin-filter" class="nh-faq-admin-filter regular-text" placeholder="<?php esc_attr_e( 'Search questions', 'nh-theme' ); ?>">
+					</label>
+					<p class="description nh-faq-filter-count" id="nh-faq-filter-count" aria-live="polite"></p>
+				</div>
 
-				<p>
+				<p class="nh-faq-admin-actions">
 					<button type="button" class="button nh-faq-add-item"><?php esc_html_e( 'Add question', 'nh-theme' ); ?></button>
+					<button type="button" class="button nh-faq-expand-all"><?php esc_html_e( 'Expand all', 'nh-theme' ); ?></button>
+					<button type="button" class="button nh-faq-collapse-all"><?php esc_html_e( 'Collapse all', 'nh-theme' ); ?></button>
 				</p>
 
 				<div id="nh-faq-items">
@@ -685,9 +716,20 @@ function nh_theme_faq_render_admin_page() {
  * @param bool       $locked   Keep the id when the label changes.
  */
 function nh_theme_faq_admin_topic_row( $index, $topic_id, $label, $order, $locked ) {
-	$name = 'nh_faq_topics[' . $index . ']';
+	$name     = 'nh_faq_topics[' . $index . ']';
+	$is_blank = '' === $topic_id && '' === $label;
 	?>
-	<tr class="nh-faq-topic-row">
+	<tr class="nh-faq-topic-row<?php echo $is_blank ? ' is-blank' : ''; ?>">
+		<td class="nh-faq-col-drag">
+			<span class="nh-faq-drag-handle dashicons dashicons-menu" title="<?php esc_attr_e( 'Drag to reorder', 'nh-theme' ); ?>" aria-hidden="true"></span>
+			<span class="screen-reader-text"><?php esc_html_e( 'Drag to reorder', 'nh-theme' ); ?></span>
+			<input
+				type="hidden"
+				class="nh-faq-topic-order"
+				name="<?php echo esc_attr( $name ); ?>[order]"
+				value="<?php echo esc_attr( (string) $order ); ?>"
+			>
+		</td>
 		<td>
 			<input
 				type="hidden"
@@ -703,20 +745,6 @@ function nh_theme_faq_admin_topic_row( $index, $topic_id, $label, $order, $locke
 				value="<?php echo esc_attr( $label ); ?>"
 				placeholder="<?php esc_attr_e( 'New topic name', 'nh-theme' ); ?>"
 			>
-		</td>
-		<td>
-			<input
-				type="number"
-				class="small-text"
-				name="<?php echo esc_attr( $name ); ?>[order]"
-				value="<?php echo esc_attr( (string) $order ); ?>"
-				min="0"
-				step="1"
-			>
-		</td>
-		<td>
-			<button type="button" class="button nh-faq-move is-up"><?php esc_html_e( 'Up', 'nh-theme' ); ?></button>
-			<button type="button" class="button nh-faq-move is-down"><?php esc_html_e( 'Down', 'nh-theme' ); ?></button>
 		</td>
 		<td>
 			<label>
@@ -735,71 +763,85 @@ function nh_theme_faq_admin_topic_row( $index, $topic_id, $label, $order, $locke
  * @param array      $topics Topic registry.
  */
 function nh_theme_faq_admin_item_card( $index, $faq_id, $item, $topics ) {
-	$name      = 'nh_faq_items[' . $index . ']';
-	$question  = isset( $item['question'] ) ? $item['question'] : '';
-	$answer    = isset( $item['answer'] ) ? $item['answer'] : '';
-	$selected  = ! empty( $item['topics'] ) && is_array( $item['topics'] ) ? $item['topics'] : array();
-	$is_new    = '' === $faq_id && '' === $question;
+	$name     = 'nh_faq_items[' . $index . ']';
+	$question = isset( $item['question'] ) ? $item['question'] : '';
+	$answer   = isset( $item['answer'] ) ? $item['answer'] : '';
+	$selected = ! empty( $item['topics'] ) && is_array( $item['topics'] ) ? $item['topics'] : array();
+	$is_new   = '' === $faq_id && '' === $question;
+	$summary  = '' !== $question ? $question : ( $is_new ? __( 'New question', 'nh-theme' ) : __( 'Question', 'nh-theme' ) );
+	$classes  = 'nh-faq-admin-item';
+	$classes .= $is_new ? ' is-blank is-expanded' : ' is-collapsed';
 	?>
-	<div class="nh-faq-admin-item">
+	<div
+		class="<?php echo esc_attr( $classes ); ?>"
+		data-topics="<?php echo esc_attr( implode( ' ', $selected ) ); ?>"
+	>
 		<div class="nh-faq-admin-item__head">
-			<strong>
-				<?php echo $is_new ? esc_html__( 'New question', 'nh-theme' ) : esc_html__( 'Question', 'nh-theme' ); ?>
-			</strong>
-			<label>
+			<span class="nh-faq-drag-handle dashicons dashicons-menu" title="<?php esc_attr_e( 'Drag to reorder', 'nh-theme' ); ?>" aria-hidden="true"></span>
+			<button type="button" class="button-link nh-faq-item-toggle" aria-expanded="<?php echo $is_new ? 'true' : 'false'; ?>">
+				<span class="dashicons dashicons-arrow-right-alt2" aria-hidden="true"></span>
+				<span class="screen-reader-text"><?php esc_html_e( 'Expand or collapse question', 'nh-theme' ); ?></span>
+			</button>
+			<strong class="nh-faq-item-summary"><?php echo esc_html( $summary ); ?></strong>
+			<span class="nh-faq-item-topic-chips">
+				<?php foreach ( $selected as $topic_id ) : ?>
+					<?php if ( isset( $topics[ $topic_id ] ) ) : ?>
+						<span class="nh-faq-topic-chip"><?php echo esc_html( $topics[ $topic_id ]['label'] ); ?></span>
+					<?php endif; ?>
+				<?php endforeach; ?>
+			</span>
+			<label class="nh-faq-item-remove">
 				<input type="checkbox" class="nh-faq-delete" name="<?php echo esc_attr( $name ); ?>[delete]" value="1">
 				<?php esc_html_e( 'Remove', 'nh-theme' ); ?>
 			</label>
 		</div>
 
-		<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $faq_id ); ?>">
+		<div class="nh-faq-admin-item__body">
+			<input type="hidden" name="<?php echo esc_attr( $name ); ?>[id]" value="<?php echo esc_attr( $faq_id ); ?>">
 
-		<?php if ( '' !== $faq_id ) : ?>
-			<p class="description nh-faq-admin-id">
-				<?php
-				echo esc_html(
-					sprintf(
-						/* translators: %s: stable FAQ id used by product imports */
-						__( 'ID: %s', 'nh-theme' ),
-						$faq_id
-					)
-				);
-				?>
+			<?php if ( '' !== $faq_id ) : ?>
+				<p class="description nh-faq-admin-id">
+					<?php
+					echo esc_html(
+						sprintf(
+							/* translators: %s: stable FAQ id used by product imports */
+							__( 'ID: %s', 'nh-theme' ),
+							$faq_id
+						)
+					);
+					?>
+				</p>
+			<?php endif; ?>
+
+			<p>
+				<label>
+					<?php esc_html_e( 'Question', 'nh-theme' ); ?><br>
+					<input type="text" class="large-text nh-faq-question" name="<?php echo esc_attr( $name ); ?>[question]" value="<?php echo esc_attr( $question ); ?>">
+				</label>
 			</p>
-		<?php endif; ?>
-
-		<p>
-			<label>
-				<?php esc_html_e( 'Question', 'nh-theme' ); ?><br>
-				<input type="text" class="large-text nh-faq-question" name="<?php echo esc_attr( $name ); ?>[question]" value="<?php echo esc_attr( $question ); ?>">
-			</label>
-		</p>
-		<p>
-			<label>
-				<?php esc_html_e( 'Answer', 'nh-theme' ); ?><br>
-				<textarea class="large-text" rows="4" name="<?php echo esc_attr( $name ); ?>[answer]"><?php echo esc_textarea( $answer ); ?></textarea>
-			</label>
-		</p>
-		<fieldset class="nh-faq-admin-topics">
-			<legend><?php esc_html_e( 'Show under', 'nh-theme' ); ?></legend>
-			<div class="nh-faq-item-topics" data-name="<?php echo esc_attr( $name ); ?>[topics][]">
-				<?php foreach ( $topics as $topic_id => $topic ) : ?>
-					<label>
-						<input
-							type="checkbox"
-							name="<?php echo esc_attr( $name ); ?>[topics][]"
-							value="<?php echo esc_attr( $topic_id ); ?>"
-							<?php checked( in_array( $topic_id, $selected, true ) ); ?>
-						>
-						<?php echo esc_html( isset( $topic['label'] ) ? $topic['label'] : $topic_id ); ?>
-					</label>
-				<?php endforeach; ?>
-			</div>
-		</fieldset>
-		<p class="nh-faq-admin-actions">
-			<button type="button" class="button nh-faq-move is-up"><?php esc_html_e( 'Up', 'nh-theme' ); ?></button>
-			<button type="button" class="button nh-faq-move is-down"><?php esc_html_e( 'Down', 'nh-theme' ); ?></button>
-		</p>
+			<p>
+				<label>
+					<?php esc_html_e( 'Answer', 'nh-theme' ); ?><br>
+					<textarea class="large-text" rows="4" name="<?php echo esc_attr( $name ); ?>[answer]"><?php echo esc_textarea( $answer ); ?></textarea>
+				</label>
+			</p>
+			<fieldset class="nh-faq-admin-topics">
+				<legend><?php esc_html_e( 'Show under', 'nh-theme' ); ?></legend>
+				<div class="nh-faq-item-topics" data-name="<?php echo esc_attr( $name ); ?>[topics][]">
+					<?php foreach ( $topics as $topic_id => $topic ) : ?>
+						<label>
+							<input
+								type="checkbox"
+								name="<?php echo esc_attr( $name ); ?>[topics][]"
+								value="<?php echo esc_attr( $topic_id ); ?>"
+								<?php checked( in_array( $topic_id, $selected, true ) ); ?>
+							>
+							<?php echo esc_html( isset( $topic['label'] ) ? $topic['label'] : $topic_id ); ?>
+						</label>
+					<?php endforeach; ?>
+				</div>
+			</fieldset>
+		</div>
 	</div>
 	<?php
 }

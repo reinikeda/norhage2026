@@ -274,6 +274,9 @@ $functions = file_get_contents( dirname( __DIR__ ) . '/functions.php' );
 
 nh_faq_assert( 'faq screen is under woocommerce', false !== strpos( $admin, "'woocommerce'" ) && false !== strpos( $admin, "'nh-theme-faqs'" ) );
 nh_faq_assert( 'faq admin has topics and questions tabs', false !== strpos( $admin, "data-nh-faq-tab=\"topics\"" ) && false !== strpos( $admin, "data-nh-faq-tab=\"questions\"" ) );
+nh_faq_assert( 'faq admin uses drag handles', false !== strpos( $admin, 'nh-faq-drag-handle' ) && false !== strpos( $admin, 'jquery-ui-sortable' ) );
+nh_faq_assert( 'faq admin has topic filter', false !== strpos( $admin, 'id="nh-faq-topic-filter"' ) );
+nh_faq_assert( 'faq questions start collapsed', false !== strpos( $admin, 'is-collapsed' ) );
 nh_faq_assert( 'product editor uses question checkboxes', false !== strpos( $product, 'name="nh_faq_ids[]"' ) );
 nh_faq_assert( 'product editor no longer asks for raw ids', false === strpos( $product, 'id="nh_faq_ids"' ) );
 nh_faq_assert( 'theme loads the faq admin screen', false !== strpos( $functions, '/inc/faq-admin.php' ) );
