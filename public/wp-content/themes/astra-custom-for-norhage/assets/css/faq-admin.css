@@ -3,7 +3,40 @@
 }
 
 #nh-faq-admin-form {
-    padding-bottom: 72px;
+    padding-bottom: 24px;
+}
+
+.nh-faq-admin-tabs {
+    margin: 16px 0 20px;
+}
+
+.nh-faq-admin-panel {
+    margin: 0 0 24px;
+}
+
+.nh-faq-admin-panel[hidden] {
+    display: none !important;
+}
+
+.nh-faq-csv-panel {
+    background: #fff;
+    border: 1px solid #c3c4c7;
+    border-radius: 4px;
+    padding: 14px 16px 16px;
+    margin: 0 0 24px;
+}
+
+.nh-faq-csv-panel h2 {
+    margin-top: 0;
+    font-size: 14px;
+}
+
+.nh-faq-csv-import {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
 }
 
 .nh-faq-admin-card,

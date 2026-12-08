@@ -1,7 +1,8 @@
 (function () {
     var form = document.getElementById('nh-faq-admin-form');
+    var layout = document.querySelector('.nh-faq-admin-layout');
 
-    if (!form) {
+    if (!form || !layout) {
         return;
     }
 
@@ -9,6 +10,7 @@
     var itemList = document.getElementById('nh-faq-items');
     var topicTemplate = document.getElementById('nh-faq-topic-template');
     var itemTemplate = document.getElementById('nh-faq-item-template');
+    var activeTabField = document.getElementById('nh-faq-active-tab');
 
     function slugify(value) {
         return String(value || '')
@@ -16,6 +18,41 @@
             .replace(/['"]/g, '')
             .replace(/[^a-z0-9]+/g, '-')
             .replace(/^-+|-+$/g, '');
+    }
+
+    function setActiveTab(tab) {
+        if (tab !== 'topics' && tab !== 'questions') {
+            tab = 'topics';
+        }
+
+        layout.setAttribute('data-active-tab', tab);
+
+        if (activeTabField) {
+            activeTabField.value = tab;
+        }
+
+        layout.querySelectorAll('[data-nh-faq-tab]').forEach(function (link) {
+            var isActive = link.getAttribute('data-nh-faq-tab') === tab;
+            link.classList.toggle('nav-tab-active', isActive);
+            link.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        layout.querySelectorAll('[data-nh-faq-panel]').forEach(function (panel) {
+            var isActive = panel.getAttribute('data-nh-faq-panel') === tab;
+            panel.classList.toggle('is-active', isActive);
+            panel.hidden = !isActive;
+        });
+
+        if (window.history && window.history.replaceState) {
+            try {
+                var url = new URL(window.location.href);
+                url.searchParams.set('page', 'nh-theme-faqs');
+                url.searchParams.set('tab', tab);
+                window.history.replaceState({}, '', url.toString());
+            } catch (error) {
+                // Older browsers without URL can keep the server-rendered tab.
+            }
+        }
     }
 
     function reindex() {
@@ -149,6 +186,17 @@
         return max + 10;
     }
 
+    layout.addEventListener('click', function (event) {
+        var tabLink = event.target.closest('[data-nh-faq-tab]');
+
+        if (!tabLink || !layout.contains(tabLink)) {
+            return;
+        }
+
+        event.preventDefault();
+        setActiveTab(tabLink.getAttribute('data-nh-faq-tab'));
+    });
+
     form.addEventListener('click', function (event) {
         var button = event.target.closest('button');
 
@@ -259,4 +307,6 @@
             }
         });
     }
+
+    setActiveTab(layout.getAttribute('data-active-tab') || 'topics');
 })();
