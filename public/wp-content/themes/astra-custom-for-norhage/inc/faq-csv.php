@@ -169,11 +169,92 @@ function nh_theme_faq_csv_resolve_topic_ids( $values, $topics ) {
 }
 
 /**
+ * @param string $value Raw CSV cell.
+ * @return string
+ */
+function nh_theme_faq_csv_normalize_cell( $value ) {
+	$value = str_replace( "\xC2\xA0", ' ', (string) $value );
+
+	return trim( $value );
+}
+
+/**
+ * Build a stable FAQ id. Blank/placeholder ids become a slug of the fallback text.
+ *
+ * @param string $id            CSV id cell.
+ * @param string $fallback_text Topic label or question text.
+ * @return string
+ */
+function nh_theme_faq_csv_make_id( $id, $fallback_text ) {
+	$id = nh_theme_faq_csv_normalize_cell( $id );
+
+	if ( '' === $id || in_array( strtolower( $id ), array( '-', '--', 'new', 'auto', 'n/a', 'na', 'none' ), true ) ) {
+		$id = '';
+	}
+
+	if ( '' === $id ) {
+		$id = sanitize_title( nh_theme_faq_csv_normalize_cell( $fallback_text ) );
+	} else {
+		$id = sanitize_title( $id );
+	}
+
+	return $id;
+}
+
+/**
+ * @param string $value Candidate order cell.
+ * @return bool
+ */
+function nh_theme_faq_csv_looks_like_order( $value ) {
+	$value = nh_theme_faq_csv_normalize_cell( $value );
+
+	return '' !== $value && (string) absint( $value ) === $value;
+}
+
+/**
+ * @param string $value Candidate id cell.
+ * @return bool
+ */
+function nh_theme_faq_csv_looks_like_slug( $value ) {
+	$value = nh_theme_faq_csv_normalize_cell( $value );
+
+	return '' !== $value && (bool) preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value );
+}
+
+/**
+ * Detect comma vs semicolon CSV delimiters from the header line.
+ *
+ * @param string $line First CSV line.
+ * @return string
+ */
+function nh_theme_faq_csv_detect_delimiter( $line ) {
+	$line       = (string) $line;
+	$commas     = substr_count( $line, ',' );
+	$semicolons = substr_count( $line, ';' );
+
+	return $semicolons > $commas ? ';' : ',';
+}
+
+/**
  * @param resource $handle Open file handle.
  * @return array{headers:string[],rows:array<int,array<string,string>>,error?:string}
  */
 function nh_theme_faq_csv_read_handle( $handle ) {
-	$headers = fgetcsv( $handle );
+	$start = ftell( $handle );
+	$first = fgets( $handle );
+
+	if ( false === $first ) {
+		return array(
+			'headers' => array(),
+			'rows'    => array(),
+			'error'   => 'empty',
+		);
+	}
+
+	$delimiter = nh_theme_faq_csv_detect_delimiter( $first );
+	fseek( $handle, $start );
+
+	$headers = fgetcsv( $handle, 0, $delimiter );
 
 	if ( ! is_array( $headers ) || empty( $headers ) ) {
 		return array(
@@ -187,14 +268,14 @@ function nh_theme_faq_csv_read_handle( $handle ) {
 		function( $header ) {
 			$header = (string) $header;
 			$header = preg_replace( '/^\xEF\xBB\xBF/', '', $header );
-			return strtolower( trim( $header ) );
+			return strtolower( nh_theme_faq_csv_normalize_cell( $header ) );
 		},
 		$headers
 	);
 
 	$rows = array();
 
-	while ( ( $data = fgetcsv( $handle ) ) !== false ) {
+	while ( ( $data = fgetcsv( $handle, 0, $delimiter ) ) !== false ) {
 		if ( ! is_array( $data ) ) {
 			continue;
 		}
@@ -202,7 +283,7 @@ function nh_theme_faq_csv_read_handle( $handle ) {
 		$all_empty = true;
 
 		foreach ( $data as $cell ) {
-			if ( '' !== trim( (string) $cell ) ) {
+			if ( '' !== nh_theme_faq_csv_normalize_cell( $cell ) ) {
 				$all_empty = false;
 				break;
 			}
@@ -219,7 +300,7 @@ function nh_theme_faq_csv_read_handle( $handle ) {
 				continue;
 			}
 
-			$row[ $header ] = isset( $data[ $index ] ) ? (string) $data[ $index ] : '';
+			$row[ $header ] = isset( $data[ $index ] ) ? nh_theme_faq_csv_normalize_cell( $data[ $index ] ) : '';
 		}
 
 		$rows[] = $row;
@@ -288,30 +369,47 @@ function nh_theme_faq_csv_topics_to_raw( $rows ) {
 			continue;
 		}
 
-		$label = isset( $row['label'] ) ? sanitize_text_field( $row['label'] ) : '';
+		$id_raw = isset( $row['id'] ) ? nh_theme_faq_csv_normalize_cell( $row['id'] ) : '';
+		$label  = isset( $row['label'] ) ? nh_theme_faq_csv_normalize_cell( $row['label'] ) : '';
 
 		if ( '' === $label && isset( $row['topic'] ) ) {
-			$label = sanitize_text_field( $row['topic'] );
+			$label = nh_theme_faq_csv_normalize_cell( $row['topic'] );
 		}
 
 		if ( '' === $label && isset( $row['name'] ) ) {
-			$label = sanitize_text_field( $row['name'] );
+			$label = nh_theme_faq_csv_normalize_cell( $row['name'] );
 		}
+
+		$order_raw = isset( $row['order'] ) ? nh_theme_faq_csv_normalize_cell( $row['order'] ) : '';
+
+		// Common mistake: "Test topic,40" under id,label,order (missing empty id cell).
+		if (
+			'' !== $id_raw
+			&& ! nh_theme_faq_csv_looks_like_slug( $id_raw )
+			&& nh_theme_faq_csv_looks_like_order( $label )
+			&& '' === $order_raw
+		) {
+			$order_raw = $label;
+			$label     = $id_raw;
+			$id_raw    = '';
+		}
+
+		$label = sanitize_text_field( $label );
 
 		if ( '' === $label ) {
 			continue;
 		}
 
-		$id = isset( $row['id'] ) ? sanitize_title( $row['id'] ) : '';
+		$id = nh_theme_faq_csv_make_id( $id_raw, $label );
 
 		if ( '' === $id ) {
-			$id = sanitize_title( $label );
+			$id = 'topic';
 		}
 
 		$row_order = $order;
 
-		if ( isset( $row['order'] ) && '' !== trim( (string) $row['order'] ) ) {
-			$row_order = absint( $row['order'] );
+		if ( '' !== $order_raw ) {
+			$row_order = absint( $order_raw );
 		}
 
 		$raw[] = array(
@@ -346,11 +444,10 @@ function nh_theme_faq_csv_items_to_raw( $rows, $topics ) {
 			continue;
 		}
 
-		$id = isset( $row['id'] ) ? sanitize_title( $row['id'] ) : '';
-
-		if ( '' === $id && '' !== $question ) {
-			$id = sanitize_title( $question );
-		}
+		$id = nh_theme_faq_csv_make_id(
+			isset( $row['id'] ) ? $row['id'] : '',
+			$question
+		);
 
 		$topic_values = array();
 

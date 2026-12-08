@@ -627,7 +627,7 @@ function nh_theme_faq_render_admin_page() {
 		>
 			<h2><?php esc_html_e( 'Topics CSV', 'nh-theme' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( 'Columns: id, label, order. Import replaces all topics and keeps the current questions.', 'nh-theme' ); ?>
+				<?php esc_html_e( 'Columns: id, label, order. Leave id empty for a new topic — import creates the id from the topic name (for example Test topic → test-topic). Keep an existing id when you only rename a topic. Import replaces all topics and keeps the current questions.', 'nh-theme' ); ?>
 			</p>
 			<p>
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=nh_theme_faq_export_topics' ), 'nh_theme_faq_export_topics' ) ); ?>">
@@ -650,7 +650,7 @@ function nh_theme_faq_render_admin_page() {
 		>
 			<h2><?php esc_html_e( 'Questions CSV', 'nh-theme' ); ?></h2>
 			<p class="description">
-				<?php esc_html_e( 'Columns: id, question, answer, topics. Separate topics with | and use topic ids or labels. Import replaces all questions and keeps the current topics.', 'nh-theme' ); ?>
+				<?php esc_html_e( 'Columns: id, question, answer, topics. Leave id empty to create it from the question text. Separate topics with | and use topic ids or labels. Import replaces all questions and keeps the current topics.', 'nh-theme' ); ?>
 			</p>
 			<p>
 				<a class="button" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=nh_theme_faq_export_items' ), 'nh_theme_faq_export_items' ) ); ?>">

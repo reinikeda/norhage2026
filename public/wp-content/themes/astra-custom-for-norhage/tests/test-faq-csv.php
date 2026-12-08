@@ -160,6 +160,41 @@ $GLOBALS['nh_faq_option'] = array(
 	),
 );
 
+$blank_id_rows = nh_theme_faq_csv_topics_to_raw(
+	array(
+		array(
+			'id'    => '',
+			'label' => 'Test topic',
+			'order' => '40',
+		),
+		array(
+			'id'    => '   ',
+			'label' => 'Another Topic',
+			'order' => '50',
+		),
+		array(
+			'id'    => 'auto',
+			'label' => 'Auto Topic',
+			'order' => '60',
+		),
+		array(
+			// Missing empty id cell: values shifted into id,label.
+			'id'    => 'Shifted Topic',
+			'label' => '70',
+			'order' => '',
+		),
+	)
+);
+
+nh_faq_csv_assert( 'empty id becomes slug from label', 'test-topic' === $blank_id_rows[0]['id'] );
+nh_faq_csv_assert( 'whitespace id becomes slug from label', 'another-topic' === $blank_id_rows[1]['id'] );
+nh_faq_csv_assert( 'auto placeholder id becomes slug from label', 'auto-topic' === $blank_id_rows[2]['id'] );
+nh_faq_csv_assert( 'shifted topic row recovers label and id', 'shifted-topic' === $blank_id_rows[3]['id'] && 'Shifted Topic' === $blank_id_rows[3]['label'] && 70 === (int) $blank_id_rows[3]['order'] );
+
+$semicolon = nh_theme_faq_csv_read_string( "id;label;order\n;Test topic;40\n" );
+$semi_raw  = nh_theme_faq_csv_topics_to_raw( $semicolon['rows'] );
+nh_faq_csv_assert( 'semicolon csv blank id uses topic name', isset( $semi_raw[0]['id'] ) && 'test-topic' === $semi_raw[0]['id'] );
+
 $topic_import = nh_theme_faq_import_topics_rows(
 	array(
 		array(
@@ -168,6 +203,7 @@ $topic_import = nh_theme_faq_import_topics_rows(
 			'order' => '5',
 		),
 		array(
+			'id'    => '',
 			'label' => 'Warranty',
 			'order' => '15',
 		),
