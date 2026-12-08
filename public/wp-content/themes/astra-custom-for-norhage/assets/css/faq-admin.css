@@ -168,6 +168,20 @@
     max-width: 420px;
 }
 
+.nh-faq-col-id {
+    width: 180px;
+    vertical-align: middle;
+}
+
+.nh-faq-topic-id-display {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
 .nh-faq-admin-actions {
     display: flex;
     flex-wrap: wrap;

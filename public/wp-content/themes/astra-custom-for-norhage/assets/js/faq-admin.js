@@ -159,10 +159,19 @@
                 return;
             }
 
+            syncTopicIdDisplay(row, id);
             topics.push({ id: id, label: label });
         });
 
         return topics;
+    }
+
+    function syncTopicIdDisplay(row, id) {
+        var display = row ? row.querySelector('.nh-faq-topic-id-display') : null;
+
+        if (display) {
+            display.textContent = id || '';
+        }
     }
 
     function refreshTopicFilterOptions() {
@@ -521,6 +530,9 @@
                     }
 
                     idField.value = nextId;
+                    syncTopicIdDisplay(row, nextId);
+                } else if (idField) {
+                    syncTopicIdDisplay(row, idField.value);
                 }
 
                 if (labelField && labelField.value.trim() !== '') {
